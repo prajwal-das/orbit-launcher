@@ -1,11 +1,22 @@
-name: Release APK (manual)
+name: Release APK (test build)
 
-# A signed release APK on demand, for installing on a phone before a real release.
-# Run it from the Actions tab (pick a branch), then download the artifact. It uses the
-# same signing secrets as release.yml, so it installs over a release build; it does not
-# tag or publish anything.
+# A signed release APK for installing on a phone before a real release. It runs on every
+# push to main that changes code (docs and workflow-only changes are skipped), and can also
+# be run by hand from the Actions tab on any branch. Download the artifact from the run. It
+# uses the same signing secrets as release.yml, so it installs over a release build; it does
+# not tag or publish anything.
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - 'fastlane/**'
   workflow_dispatch:
+
+concurrency:
+  group: release-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   apk:
