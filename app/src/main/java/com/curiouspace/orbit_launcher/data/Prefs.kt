@@ -1350,6 +1350,27 @@ class Prefs(private val context: Context) {
         context.dataStore.edit { it[Keys.DIM_WALLPAPER_ALPHA] = v }
     }
 
+    /**
+     * Applies a look in one write, so the home screen never shows it half-changed.
+     *
+     * Separate setters would each emit, and the list would redraw once per key with a mix of
+     * the old font and the new icon shape. The saved font *file* is left alone: choosing a
+     * built-in font here must not throw away one the user imported.
+     */
+    suspend fun applyTheme(t: ThemePreset) {
+        context.dataStore.edit {
+            it[Keys.FONT] = t.font.name
+            it[Keys.ICON_SHAPE] = t.iconShape.name
+            it[Keys.THEMED_ICONS] = t.themedIcons
+            it[Keys.TEXT_COLOR_MODE] = t.textColorMode.name
+            it[Keys.SHOW_FAVORITE_ICONS] = t.showFavoriteIcons
+            it[Keys.TEXT_SHADOW] = t.textShadow
+            it[Keys.DIM_WALLPAPER_ALPHA] = t.dimWallpaperAlpha
+            it[Keys.SCRUB_STYLE] = t.scrubStyle.name
+            it[Keys.SCRUB_BUBBLE_SHAPE] = t.scrubBubbleShape.name
+        }
+    }
+
     suspend fun setDimHomeAlpha(v: Float) {
         context.dataStore.edit { it[Keys.DIM_HOME_ALPHA] = v }
     }

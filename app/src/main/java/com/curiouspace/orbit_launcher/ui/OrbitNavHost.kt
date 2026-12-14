@@ -70,6 +70,7 @@ import com.curiouspace.orbit_launcher.data.IconSide
 import com.curiouspace.orbit_launcher.data.HomePaddings
 import com.curiouspace.orbit_launcher.data.QuickLaunchSlot
 import com.curiouspace.orbit_launcher.data.TextColorMode
+import com.curiouspace.orbit_launcher.data.ThemePresets
 import androidx.compose.ui.res.stringResource
 import com.curiouspace.orbit_launcher.R
 import com.curiouspace.orbit_launcher.data.folderIdFromToken
@@ -93,6 +94,7 @@ import com.curiouspace.orbit_launcher.ui.settings.HiddenAppsScreen
 import com.curiouspace.orbit_launcher.ui.theme.DEFAULT_SHADOW_STRENGTH
 import com.curiouspace.orbit_launcher.ui.settings.ManageFavoritesScreen
 import com.curiouspace.orbit_launcher.ui.settings.SettingsScreen
+import com.curiouspace.orbit_launcher.ui.settings.ThemesScreen
 import com.curiouspace.orbit_launcher.ui.theme.rememberContentColor
 import com.curiouspace.orbit_launcher.widget.ClockWidgetProvider
 import com.curiouspace.orbit_launcher.widget.WidgetPickerActivity
@@ -1078,6 +1080,7 @@ fun OrbitNavHost(
                     )
                 },
                 onOpenHiddenApps = { navController.navigate("settings/hidden") },
+                onOpenThemes = { navController.navigate("themes") },
                 // Asked again whenever the launcher is returned to, since changing it is the
                 // whole point of the row and the answer changes outside this app.
                 isDefaultLauncher = remember(homeIntentTick, settingsTick) {
@@ -1251,6 +1254,29 @@ fun OrbitNavHost(
                     scope.launch { app.prefs.setCornerButton(picked?.key) }
                     navController.popBackStack()
                 },
+                onBack = { navController.popBackStack() },
+            )
+        }
+
+        composable("themes") {
+            // Read back from the live settings, so the button says "Applied" only while the
+            // look really is that preset and goes live again after any hand edit.
+            val applied = ThemePresets.matching(
+                ThemePresets.ALL.first().copy(
+                    font = font,
+                    iconShape = iconShape,
+                    themedIcons = themedIcons,
+                    textColorMode = textColorMode,
+                    showFavoriteIcons = showFavoriteIcons,
+                    textShadow = textShadow,
+                    dimWallpaperAlpha = dimWallpaperAlpha,
+                    scrubStyle = scrubStyle,
+                    scrubBubbleShape = scrubBubbleShape,
+                ),
+            )
+            ThemesScreen(
+                applied = applied,
+                onApply = { scope.launch { app.prefs.applyTheme(it) } },
                 onBack = { navController.popBackStack() },
             )
         }

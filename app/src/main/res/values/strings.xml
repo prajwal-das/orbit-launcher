@@ -242,6 +242,17 @@
     <string name="settings_frequent_excluded_none">No apps kept out</string>
     <string name="frequent_excluded_count">Kept out (%1$d)</string>
     <string name="frequent_excluded_add">Keep an app out</string>
+    <string name="settings_themes">Themes</string>
+    <string name="settings_themes_detail">Font, icons, colours and the A-Z strip in one tap</string>
+    <string name="theme_apply">Apply theme</string>
+    <string name="theme_applied">Applied</string>
+    <string name="theme_orbit">Orbit</string>
+    <string name="theme_midnight">Midnight</string>
+    <string name="theme_sunset">Sunset</string>
+    <string name="theme_paper">Paper</string>
+    <string name="theme_mono">Mono</string>
+    <string name="theme_minimal">Minimal</string>
+    <string name="theme_material">Material You</string>
     <string name="settings_hidden_apps">Hidden apps</string>
     <string name="hidden_count">%1$d hidden from the app list</string>
     <string name="hidden_add_apps">Everything else</string>

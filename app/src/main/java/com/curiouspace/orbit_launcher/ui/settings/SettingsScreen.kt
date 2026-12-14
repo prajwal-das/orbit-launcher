@@ -302,6 +302,7 @@ fun SettingsScreen(
     onOpenAccessibilitySettings: () -> Unit,
     onOpenAppInfo: () -> Unit,
     onOpenHiddenApps: () -> Unit,
+    onOpenThemes: () -> Unit,
     /** Whether this launcher is the one the system opens on HOME. */
     isDefaultLauncher: Boolean,
     onOpenHomeSettings: () -> Unit,
@@ -394,6 +395,13 @@ fun SettingsScreen(
     // typing at the search box — and a row written twice is a row that drifts.
     val entries = listOf(
         // ---- Appearance ----
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_themes), "theme look style preset") {
+            BackupRow(
+                label = stringResource(R.string.settings_themes),
+                detail = stringResource(R.string.settings_themes_detail),
+                onClick = onOpenThemes,
+            )
+        },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_preview)) {
             RowPreview(previewApp, iconSizeDp, labelSizeSp, font, fontFile, itemSpacingDp)
         },
