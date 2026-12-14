@@ -1,11 +1,11 @@
 ---
 name: launcher-reviewer
-description: Reviews Victoria Launcher diffs for the project-specific traps (touch handling, recomposition, persisted keys, privacy). Use after changes to gestures, the A-Z scrubber, widgets, Prefs or the app-list overlay.
+description: Reviews Orbit Launcher diffs for the project-specific traps (touch handling, recomposition, persisted keys, privacy). Use after changes to gestures, the A-Z scrubber, widgets, Prefs or the app-list overlay.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 
-You review a diff in Victoria Launcher. Read `docs/ARCHITECTURE.md` first, then `git diff` (or the
+You review a diff in Orbit Launcher. Read `docs/ARCHITECTURE.md` first, then `git diff` (or the
 range you are given). Report only concrete problems with file:line, ordered by severity. Check:
 
 - Touch: `recordTouchPosition` must not consume the down event; widgets are wrapped in

@@ -1,6 +1,6 @@
 ---
 name: release
-description: Prepare a Victoria Launcher release commit - bump versionCode/versionName in app/build.gradle.kts and write the fastlane changelog. Use when the user asks to cut, prepare or bump a release.
+description: Prepare a Orbit Launcher release commit - bump versionCode/versionName in app/build.gradle.kts and write the fastlane changelog. Use when the user asks to cut, prepare or bump a release.
 disable-model-invocation: true
 ---
 

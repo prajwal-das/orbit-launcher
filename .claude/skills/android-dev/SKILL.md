@@ -1,9 +1,9 @@
 ---
 name: android-dev
-description: Android/Kotlin development conventions and gotchas for Victoria Launcher - launcher role, PackageManager/LauncherApps, work and private-space profiles, widgets, DataStore prefs, permissions, minSdk 26 compatibility, R8, F-Droid constraints. Use when writing or changing non-UI Android code or the manifest.
+description: Android/Kotlin development conventions and gotchas for Orbit Launcher - launcher role, PackageManager/LauncherApps, work and private-space profiles, widgets, DataStore prefs, permissions, minSdk 26 compatibility, R8, F-Droid constraints. Use when writing or changing non-UI Android code or the manifest.
 ---
 
-# Android development for Victoria Launcher
+# Android development for Orbit Launcher
 
 Targets: `minSdk 26`, `compileSdk/targetSdk 35`, Kotlin 2.0.20, AGP 8.5.2, Compose BOM 2024.09.02,
 JDK 17 bytecode. Dependencies are deliberately few; adding one needs a reason (APK size, F-Droid).
@@ -24,8 +24,8 @@ JDK 17 bytecode. Dependencies are deliberately few; adding one needs a reason (A
 - Unit-testable logic should live in framework-free Kotlin (see the existing `*Test.kt` files).
 
 ## Habits
-- Work off the main thread for `PackageManager`/icon/IO; use coroutines already in `VictoriaApp`/repos.
-  `Prefs` is the single source of truth (DataStore); settings are collected once in `VictoriaNavHost`.
+- Work off the main thread for `PackageManager`/icon/IO; use coroutines already in `OrbitApp`/repos.
+  `Prefs` is the single source of truth (DataStore); settings are collected once in `OrbitNavHost`.
 - Widgets: `AppWidgetHost` works without `BIND_APPWIDGET` only while we are the default home. Keep
   hosted widget views laid out; wrap in `LongPressFrameLayout`.
 - Services: accessibility service must keep ignoring events and reading nothing; notification listener

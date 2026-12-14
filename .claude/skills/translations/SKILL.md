@@ -1,6 +1,6 @@
 ---
 name: translations
-description: Audit, add or update Victoria Launcher translations (values-*/strings.xml, locales_config.xml). Use when adding a language, after adding or changing strings in values/strings.xml, or when asked which translations are behind or broken.
+description: Audit, add or update Orbit Launcher translations (values-*/strings.xml, locales_config.xml). Use when adding a language, after adding or changing strings in values/strings.xml, or when asked which translations are behind or broken.
 ---
 
 # Translations

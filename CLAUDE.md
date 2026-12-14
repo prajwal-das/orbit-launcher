@@ -1,8 +1,8 @@
-# Victoria Launcher
+# Orbit Launcher
 
 Open-source Android home-screen launcher (a Niagara Launcher alternative). Single module `:app`,
 Kotlin + Jetpack Compose + Material3, `minSdk 26`, `compileSdk/targetSdk 35`, package
-`dev.victorialauncher`. GPL-3.0-or-later. No INTERNET permission, no analytics, no accounts —
+`com.curiouspace.orbit_launcher`. GPL-3.0-or-later. No INTERNET permission, no analytics, no accounts —
 never add anything that changes that.
 
 Read `docs/ARCHITECTURE.md` before touching gestures, the A-Z scrubber, widgets or the app-list
@@ -16,7 +16,7 @@ documented there. If you change one, update its comment and the doc in the same 
 ./gradlew lint               # Android lint — runs in CI
 ./gradlew assembleDebug      # app/build/outputs/apk/debug/
 ./gradlew connectedDebugAndroidTest   # instrumented tests; needs a device/emulator
-./gradlew test --tests 'dev.victorialauncher.data.FolderTest'   # a single class
+./gradlew test --tests 'com.curiouspace.orbit_launcher.data.FolderTest'   # a single class
 ```
 
 CI (`.github/workflows/build.yml`) runs test, lint, assembleDebug on every PR. Run test + lint
@@ -32,7 +32,7 @@ cannot find it, create an untracked `local.properties` with `sdk.dir=...`.
   `IconPackRepository`, `Folder`, private-space and export/salvage logic. Persisted keys
   (e.g. `AppInfo.key`, favorites tokens) are user data: changing their format needs a migration.
 - `ui/home`, `ui/applist`, `ui/settings`, `ui/common`, `ui/theme` — Compose screens.
-  `VictoriaNavHost.kt` collects settings once and hosts the nav graph.
+  `OrbitNavHost.kt` collects settings once and hosts the nav graph.
 - `widget/` (clock widget, widget host/picker), `media/` (Now Playing), `service/` (accessibility,
   haptics, status bar).
 - `app/src/test` — pure-JVM tests. `app/src/androidTest` — UiAutomator smoke tests that need a device.

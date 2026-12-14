@@ -15,7 +15,7 @@ val keystoreProperties = Properties().apply {
 val hasSigningConfig = keystoreProperties.getProperty("storeFile") != null
 
 android {
-    namespace = "dev.victorialauncher"
+    namespace = "com.curiouspace.orbit_launcher"
     compileSdk = 35
 
     lint {
@@ -26,7 +26,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.victorialauncher"
+        applicationId = "com.curiouspace.orbit_launcher"
         minSdk = 26
         targetSdk = 35
         versionCode = 170

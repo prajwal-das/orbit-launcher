@@ -1,9 +1,9 @@
 ---
 name: android-compose-ui
-description: UI/UX guidance for Victoria Launcher's Compose screens - minimal list-based home, A-Z scrubber, settings, dialogs, theming over the wallpaper, accessibility, motion. Use when designing or changing any screen, dialog, setting row, layout, animation or colour.
+description: UI/UX guidance for Orbit Launcher's Compose screens - minimal list-based home, A-Z scrubber, settings, dialogs, theming over the wallpaper, accessibility, motion. Use when designing or changing any screen, dialog, setting row, layout, animation or colour.
 ---
 
-# Compose UI/UX for Victoria Launcher
+# Compose UI/UX for Orbit Launcher
 
 Product character: a minimal, list-based home screen that starts nearly empty; everything on it is
 put there by the user. Prefer removing UI to adding it. New behaviour is a setting (with a sensible
@@ -12,7 +12,7 @@ default), reachable from the Settings search box, not a new always-visible contr
 ## Project facts that shape UI
 - The window is transparent over the system wallpaper (`windowShowWallpaper`); "dim wallpaper" is a
   scrim `Box`. Text colour is wallpaper-aware (`ui/theme/ContentColor.kt`); never hardcode white/black
-  text on the home screen. System-bar icon colour follows the text colour (`VictoriaNavHost`); leave
+  text on the home screen. System-bar icon colour follows the text colour (`OrbitNavHost`); leave
   the navigation bar's own appearance alone (recent regression, #232).
 - Edge insets: use `ui/common/TopInsets.kt` and existing inset handling; the app draws edge-to-edge.
 - Settings rows, pickers, dialogs already exist (`ui/settings`, `ui/common`). Reuse them and
