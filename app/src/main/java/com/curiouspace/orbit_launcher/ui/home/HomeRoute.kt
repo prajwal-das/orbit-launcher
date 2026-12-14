@@ -185,15 +185,6 @@ fun HomeRoute(
     onNavigate: (String) -> Unit,
 ) {
     val context = LocalContext.current
-    // Read here because the models are built off the main thread, where a string resource
-    // cannot be asked for.
-    val privateSectionLabel = stringResource(R.string.applist_private_space_section)
-        .takeIf { settings.privateSpaceSection }
-    val recentSectionArg = if (settings.recentSection) {
-        stringResource(R.string.applist_recent_section) to settings.recentSectionCount
-    } else {
-        null
-    }
     // Asked once: whether anything on this phone handles a web search at all.
     val webSearchAvailable = remember(context) {
         runCatching {
@@ -203,106 +194,12 @@ fun HomeRoute(
     val view = LocalView.current
     val scope = rememberCoroutineScope()
 
-    // Hidden apps are left out of the model the list draws from, so reaching them by name
-    // needs a model of its own. Only built when the setting asks for it, and it falls back to
-    // the list's own model otherwise, so nothing is grouped and sorted twice for nothing.
-    val includeHiddenInSearch = settings.appListSearchHidden && hiddenApps.isNotEmpty()
-
     // Folders filed in the list, and which of them are open there. Kept apart from the home
     // screen's own open folders: the two are different places to have left one open.
-    val listFolders = if (settings.foldersInAppList) folders else emptyList()
     var listOpenFolders by remember { mutableStateOf(setOf<String>()) }
-    val foldersSection = stringResource(R.string.applist_folders_section).takeIf { settings.foldersAtTop }
-    // Left out from under their letters, they are still found by a search, which needs a
-    // model of its own for it, as hidden apps do.
-    val hideFolderApps = settings.hideFolderApps && listFolders.isNotEmpty()
-    val separateSearch = includeHiddenInSearch || hideFolderApps
-
-    // Read from the configuration so a change of language, which recreates this, is picked up.
-    val japanese = LocalConfiguration.current.locales[0].language == "ja"
-
-    // Grouping, sorting and flattening every installed app is too much to do in composition,
-    // and it re-runs whenever a name override changes.
-    val builtListModel by produceState(
-        initialValue = AppListModel(emptyList(), emptyList()),
-        appsByKey,
-        hiddenApps,
-        nameOverrides,
-        // Empty unless the sort is on, so an ordinary launch doesn't rebuild the whole list.
-        if (settings.sortByUsage) launchCounts else emptyMap(),
-        settings.showListHeaders,
-        listFolders,
-        listOpenFolders,
-        foldersSection,
-        hideFolderApps,
-        settings.iconColors,
-    ) {
-        val apps = appsByKey.values.toList()
-        val counts = if (settings.sortByUsage) launchCounts else emptyMap()
-        value = withContext(Dispatchers.Default) {
-            buildAppListModel(
-                apps,
-                hiddenApps,
-                { nameOverrides[it.key] ?: it.label },
-                counts,
-                englishName = { app.appRepository.englishLabel(it) },
-                showHeaders = settings.showListHeaders,
-                renamed = { it.key in nameOverrides },
-                privateSectionLabel = privateSectionLabel,
-                recentSection = recentSectionArg,
-                japanese = japanese,
-                folders = listFolders,
-                expandedFolders = listOpenFolders,
-                foldersSection = foldersSection,
-                hideFolderApps = hideFolderApps,
-                iconColors = settings.iconColors,
-            )
-        }
-    }
-
-    val hiddenSearchModel by produceState<AppListModel?>(
-        initialValue = null,
-        appsByKey,
-        nameOverrides,
-        includeHiddenInSearch,
-        separateSearch,
-        hiddenApps,
-        if (settings.sortByUsage) launchCounts else emptyMap(),
-        settings.showListHeaders,
-        listFolders,
-        listOpenFolders,
-        settings.iconColors,
-    ) {
-        val apps = appsByKey.values.toList()
-        val counts = if (settings.sortByUsage) launchCounts else emptyMap()
-        value = if (!separateSearch) {
-            null
-        } else {
-            withContext(Dispatchers.Default) {
-                buildAppListModel(
-                    apps,
-                    if (includeHiddenInSearch) emptySet() else hiddenApps,
-                    { nameOverrides[it.key] ?: it.label },
-                    counts,
-                    englishName = { app.appRepository.englishLabel(it) },
-                    showHeaders = settings.showListHeaders,
-                    renamed = { it.key in nameOverrides },
-                    privateSectionLabel = privateSectionLabel,
-                    recentSection = recentSectionArg,
-                    japanese = japanese,
-                    folders = listFolders,
-                    expandedFolders = listOpenFolders,
-                    iconColors = settings.iconColors,
-                )
-            }
-        }
-    }
-    // A long private space section otherwise stands between the strip and the settings row,
-    // which pushing past the last letter can then no longer reach (#221).
-    val listModel = remember(builtListModel, settings.showSettingsRow) {
-        if (settings.showSettingsRow) builtListModel.withSettingsMark() else builtListModel
-    }
-    val searchModel = hiddenSearchModel ?: listModel
+    val (listModel, searchModel) = rememberAppListModels(
+        app, settings, appsByKey, hiddenApps, nameOverrides, launchCounts, folders, listOpenFolders,
+    )
 
     var appListVisible by remember { mutableStateOf(false) }
     var cornerButtonBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
@@ -577,19 +474,7 @@ fun HomeRoute(
     // The gap left for the back gesture, per side. Followed from the system when automatic,
     // since it reports how far its gesture reaches on each edge and reports nothing with
     // button navigation; the set number otherwise.
-    val gestureInsets = WindowInsets.systemGestures
-    val layoutDirection = LocalLayoutDirection.current
-    val densityNow = LocalDensity.current
-    val insetLeftDp = if (settings.edgeZoneInsetAuto) {
-        with(densityNow) { gestureInsets.getLeft(this, layoutDirection).toDp().value.roundToInt() }
-    } else {
-        settings.edgeZoneInsetDp
-    }
-    val insetRightDp = if (settings.edgeZoneInsetAuto) {
-        with(densityNow) { gestureInsets.getRight(this, layoutDirection).toDp().value.roundToInt() }
-    } else {
-        settings.edgeZoneInsetDp
-    }
+    val (insetLeftDp, insetRightDp) = gestureInsetDp(settings.edgeZoneInsetAuto, settings.edgeZoneInsetDp)
     // The widest of the live sides, for the content that has to clear whichever it is near.
     val insetLiveDp = when (settings.edgeSide) {
         EdgeSide.LEFT -> insetLeftDp
@@ -1141,107 +1026,22 @@ fun HomeRoute(
             WelcomeDialog(onDismiss = onWelcomeDismissed)
         }
 
-        folderToDelete?.let { folder ->
-            AlertDialog(
-                onDismissRequest = { folderToDelete = null },
-                title = { Text(stringResource(R.string.home_folder_delete_confirm, folder.name)) },
-                text = { Text(stringResource(R.string.home_folder_delete_confirm_body)) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        // Its widgets go with it, released so their apps stop updating them.
-                        folder.widgets.forEach { runCatching { app.widgetHost.deleteAppWidgetId(it.id) } }
-                        scope.launch { app.prefs.deleteFolder(folder.id) }
-                        folderToDelete = null
-                    }) { Text(stringResource(R.string.home_folder_delete)) }
-                },
-                dismissButton = {
-                    TextButton(onClick = { folderToDelete = null }) { Text(stringResource(R.string.action_cancel)) }
-                },
-            )
-        }
-
-        folderPickerFor?.let { target ->
-            FolderPickerDialog(
-                appLabel = nameOverrides[target.key] ?: target.label,
-                folders = folders.filter { it.id != folderPickerFrom },
-                // The rows this launcher can actually draw, which is what the home screen's
-                // own badge counts. A folder's stored keys include whatever a locked private
-                // space is hiding.
-                memberCount = { folder -> folder.apps.count { it in appsByKey } },
-                onPickFolder = { folder ->
-                    val from = folderPickerFrom
-                    scope.launch {
-                        app.prefs.addAppToFolder(folder.id, target.key)
-                        if (from != null) app.prefs.removeAppFromFolder(from, target.key)
-                    }
-                    folderPickerFor = null
-                },
-                onCreateFolder = { name ->
-                    val from = folderPickerFrom
-                    scope.launch {
-                        val folder = Folder(
-                            id = System.currentTimeMillis().toString(36),
-                            name = name,
-                            apps = listOf(target.key),
-                        )
-                        app.prefs.upsertFolder(folder)
-                        // Drop the app's own row and give the folder one in its place.
-                        app.prefs.removeFavorite(target.key)
-                        app.prefs.addFavorite(folderToken(folder.id))
-                        from?.let { app.prefs.removeAppFromFolder(it, target.key) }
-                    }
-                    folderPickerFor = null
-                },
-                onDismiss = { folderPickerFor = null },
-            )
-        }
-
-        folderEditFor?.let { folder ->
-            FolderEditDialog(
-                currentName = folder.name,
-                hasCustomIcon = folder.icon != null,
-                onConfirm = { name ->
-                    scope.launch { app.prefs.upsertFolder(folder.copy(name = name)) }
-                    folderEditFor = null
-                },
-                onChangeIcon = { name ->
-                    if (name.isNotBlank() && name.trim() != folder.name) {
-                        scope.launch { app.prefs.upsertFolder(folder.copy(name = name.trim())) }
-                    }
-                    folderEditFor = null
-                    onNavigate(iconPickerRoute(folderToken(folder.id)))
-                },
-                onResetIcon = {
-                    scope.launch { app.prefs.setFolderIcon(folder.id, null) }
-                    folderEditFor = null
-                },
-                onDismiss = { folderEditFor = null },
-            )
-        }
-
-        folderMoveFor?.let { target ->
-            // Not into itself or any folder inside it, which would put it out of reach.
-            val excluded = folderAndDescendants(target.id, folders.associateBy { it.id })
-            FolderPickerDialog(
-                appLabel = target.name,
-                folders = folders.filter { it.id !in excluded },
-                memberCount = { folder -> folder.apps.count { it in appsByKey } + folder.subfolderIds.size },
-                onPickFolder = { folder ->
-                    scope.launch { app.prefs.moveFolder(target.id, folder.id) }
-                    folderMoveFor = null
-                },
-                onCreateFolder = { name ->
-                    scope.launch {
-                        val folder = Folder(id = System.currentTimeMillis().toString(36), name = name, apps = emptyList())
-                        app.prefs.upsertFolder(folder)
-                        app.prefs.addFavorite(folderToken(folder.id))
-                        app.prefs.moveFolder(target.id, folder.id)
-                    }
-                    folderMoveFor = null
-                },
-                onDismiss = { folderMoveFor = null },
-            )
-        }
+        FolderDialogs(
+            app = app,
+            folders = folders,
+            appsByKey = appsByKey,
+            nameOverrides = nameOverrides,
+            deleting = folderToDelete,
+            pickingFor = folderPickerFor,
+            pickingFrom = folderPickerFrom,
+            editing = folderEditFor,
+            moving = folderMoveFor,
+            onDeleteDone = { folderToDelete = null },
+            onPickDone = { folderPickerFor = null },
+            onEditDone = { folderEditFor = null },
+            onMoveDone = { folderMoveFor = null },
+            onNavigate = onNavigate,
+        )
 
         if (bandEditMode) {
             BandEditOverlay(
@@ -1274,7 +1074,7 @@ fun HomeRoute(
                 // The strip runs the full height, and the corner button can sit under it;
                 // so it stops above the button whenever the two share any width.
                 val keepOut = cornerButtonBounds?.takeIf { !appListVisible }?.let { b ->
-                    val d = densityNow.density
+                    val d = LocalDensity.current.density
                     val reach = (insetDp + settings.edgeZoneWidthDp) * d
                     val overlaps = if (side == EdgeSide.LEFT) b.left < reach else b.right > view.width - reach
                     if (overlaps) ((view.height - b.top) / d).dp else null
@@ -1319,7 +1119,7 @@ fun HomeRoute(
     }
 }
 
-private fun iconPickerRoute(key: String) = "iconpicker/" + Uri.encode(key)
+internal fun iconPickerRoute(key: String) = "iconpicker/" + Uri.encode(key)
 
 /** Display and behavior settings the home destination reads, grouped so they travel as one. */
 @Immutable
@@ -1399,3 +1199,21 @@ data class HomeSettings(
 
 /** How long a private space unlock has to put the system's lock screen up before giving up. */
 private const val PRIVATE_UNLOCK_PROMPT_MS = 1500L
+
+/**
+ * Left and right gap for the back gesture. Its own function, not inline in [HomeRoute]: that
+ * composable is so large that D8 has emitted a register move the ART verifier rejects for the
+ * `WindowInsets` local (VerifyError at launch, see docs/niagara-parity/00-README.md 00-A), and
+ * every local kept out of it lowers the odds of that coming back.
+ */
+@Composable
+private fun gestureInsetDp(auto: Boolean, manualDp: Int): Pair<Int, Int> {
+    val insets = WindowInsets.systemGestures
+    val layoutDirection = LocalLayoutDirection.current
+    val density = LocalDensity.current
+    if (!auto) return manualDp to manualDp
+    return with(density) {
+        insets.getLeft(this, layoutDirection).toDp().value.roundToInt() to
+            insets.getRight(this, layoutDirection).toDp().value.roundToInt()
+    }
+}
