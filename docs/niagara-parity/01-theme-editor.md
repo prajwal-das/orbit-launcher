@@ -31,3 +31,17 @@ Save → relaunch → still in My Themes; apply restores every field; importing 
 
 ## Risks
 Normal string names are fine again (00-A fixed). Custom-font path is device-specific: exclude from export.
+
+## Wallpaper per theme (added 2026-12-14)
+A theme can carry a wallpaper. Editor → More → Wallpaper → Choose image (system photo picker, no
+storage permission). The image is copied, scaled to screen size, into `files/theme-wallpapers/` and set
+as the system home wallpaper at once (lock screen untouched); applying a saved theme that has one sets it
+again, and "Save as theme" attaches the current one. A theme without a wallpaper leaves the wallpaper
+alone. Pieces: `ThemePreset.wallpaper` (file name; not part of `sameLook`), `data/ThemeWallpaper.kt`
+(import/apply/delete, name check), live pref `theme_wallpaper` written by `applyTheme`, `SET_WALLPAPER`
+(normal permission, no prompt; in the ARCHITECTURE.md table). Exported theme files never carry it (the
+file exists on one device only, like a custom font) and an imported file cannot name one. A stored name
+must match `wp-…jpg` so it cannot point outside the folder. Deleting a theme or removing the image
+deletes the file unless another theme or the live look still uses it.
+Verified on the emulator: pick, set (real home screen shows it), save as theme, apply again (wallpaper id
+changed). Not done: showing the image in the theme preview card, and a lock-screen option.

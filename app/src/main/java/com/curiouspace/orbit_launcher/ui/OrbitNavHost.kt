@@ -73,6 +73,7 @@ import com.curiouspace.orbit_launcher.data.TextColorMode
 import com.curiouspace.orbit_launcher.data.DarkMode
 import com.curiouspace.orbit_launcher.data.ThemeDef
 import com.curiouspace.orbit_launcher.data.ClockStyle
+import com.curiouspace.orbit_launcher.data.ThemeWallpaper
 import com.curiouspace.orbit_launcher.data.ThemePresets
 import com.curiouspace.orbit_launcher.data.sameLook
 import com.curiouspace.orbit_launcher.data.themeFromFileJson
@@ -374,6 +375,7 @@ fun OrbitNavHost(
     val widgetHeightAuto by app.prefs.widgetHeightAuto.collectAsState(initial = false)
     val nowPlayingEnabled by app.prefs.nowPlayingEnabled.collectAsState(initial = false)
     val clockStyle by app.prefs.clockStyle.collectAsState(initial = ClockStyle.WIDGET)
+    val themeWallpaper by app.prefs.themeWallpaper.collectAsState(initial = null)
     val folders by app.prefs.folders.collectAsState(initial = emptyList())
     val widgetIds by app.prefs.widgetIds.collectAsState(initial = emptyList())
     val widgetSidePaddingDp by app.prefs.widgetSidePaddingDp.collectAsState(initial = sidePaddingDp)
@@ -1284,15 +1286,39 @@ fun OrbitNavHost(
                 scrubBubbleShape = scrubBubbleShape,
                 accent = accentColor,
                 clockStyle = clockStyle,
+                wallpaper = themeWallpaper,
             )
         }
 
         composable("themes/edit") {
+            val savedThemes by app.prefs.savedThemes.collectAsState(initial = emptyList())
             ThemeEditorScreen(
                 look = liveThemeLook(),
                 darkMode = app.prefs.darkMode.collectAsState(initial = DarkMode.SYSTEM).value,
                 onDarkMode = { scope.launch { app.prefs.setDarkMode(it) } },
                 onChange = { scope.launch { app.prefs.applyTheme(it); clearIconCache() } },
+                onPickWallpaper = { uri ->
+                    scope.launch {
+                        val name = withContext(Dispatchers.IO) {
+                            ThemeWallpaper.import(context, uri)?.also { ThemeWallpaper.apply(context, it) }
+                        }
+                        if (name == null) {
+                            Toast.makeText(context, R.string.theme_wallpaper_failed, Toast.LENGTH_SHORT).show()
+                        } else {
+                            val old = themeWallpaper
+                            app.prefs.applyTheme(liveThemeLook().copy(wallpaper = name))
+                            // A file a saved theme still uses is kept; only an orphan is removed.
+                            if (old != null && savedThemes.none { it.look.wallpaper == old }) ThemeWallpaper.delete(context, old)
+                        }
+                    }
+                },
+                onClearWallpaper = {
+                    scope.launch {
+                        val old = themeWallpaper
+                        app.prefs.applyTheme(liveThemeLook().copy(wallpaper = null))
+                        if (old != null && savedThemes.none { it.look.wallpaper == old }) ThemeWallpaper.delete(context, old)
+                    }
+                },
                 onSave = { name ->
                     scope.launch {
                         app.prefs.saveTheme(ThemeDef(name, liveThemeLook().copy(id = "saved-" + UUID.randomUUID())))
@@ -1354,14 +1380,32 @@ fun OrbitNavHost(
             ThemesScreen(
                 applied = applied ?: savedThemes.firstOrNull { it.look.sameLook(liveLook) }?.look,
                 saved = savedThemes,
-                onApply = { scope.launch { app.prefs.applyTheme(it); clearIconCache() } },
+                onApply = { theme ->
+                    scope.launch {
+                        app.prefs.applyTheme(theme)
+                        clearIconCache()
+                        // Only a theme that has a wallpaper changes it; the rest leave it as it is.
+                        theme.wallpaper?.let { name ->
+                            val ok = withContext(Dispatchers.IO) { ThemeWallpaper.apply(context, name) }
+                            if (!ok) Toast.makeText(context, R.string.theme_wallpaper_failed, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                },
                 onSaveCurrent = { name ->
                     scope.launch {
                         app.prefs.saveTheme(ThemeDef(name, liveLook.copy(id = "saved-" + UUID.randomUUID())))
                     }
                 },
                 onRename = { t, name -> scope.launch { app.prefs.renameTheme(t.id, name) } },
-                onDelete = { t -> scope.launch { app.prefs.deleteTheme(t.id) } },
+                onDelete = { t ->
+                    scope.launch {
+                        app.prefs.deleteTheme(t.id)
+                        val file = t.look.wallpaper
+                        if (file != null && file != themeWallpaper && savedThemes.none { it.id != t.id && it.look.wallpaper == file }) {
+                            withContext(Dispatchers.IO) { ThemeWallpaper.delete(context, file) }
+                        }
+                    }
+                },
                 onExport = { t ->
                     exporting = t
                     themeExport.launch(t.name.replace(Regex("[^\\p{L}\\p{N}]+"), "-") + ".orbittheme.json")

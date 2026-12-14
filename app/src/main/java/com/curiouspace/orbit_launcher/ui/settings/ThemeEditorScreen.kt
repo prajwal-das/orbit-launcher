@@ -78,12 +78,17 @@ fun ThemeEditorScreen(
     darkMode: DarkMode,
     onDarkMode: (DarkMode) -> Unit,
     onChange: (ThemePreset) -> Unit,
+    onPickWallpaper: (android.net.Uri) -> Unit,
+    onClearWallpaper: () -> Unit,
     onSave: (String) -> Unit,
     onBack: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var naming by remember { mutableStateOf(false) }
     var pickingAccent by remember { mutableStateOf(false) }
+    val pickWallpaper = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia(),
+    ) { uri -> if (uri != null) onPickWallpaper(uri) }
 
     // A Surface rather than a bare background: only a Surface sets the content colour, and
     // without it text stays the library's default black, unreadable on a dark theme.
@@ -175,6 +180,27 @@ fun ThemeEditorScreen(
                     }
                 }
                 else -> {
+                    Text(stringResource(R.string.theme_wallpaper), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(R.string.theme_wallpaper_detail),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledChip(
+                            stringResource(if (look.wallpaper == null) R.string.theme_wallpaper_choose else R.string.theme_wallpaper_change),
+                            selected = look.wallpaper != null,
+                        ) {
+                            pickWallpaper.launch(
+                                androidx.activity.result.PickVisualMediaRequest(
+                                    androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly,
+                                ),
+                            )
+                        }
+                        if (look.wallpaper != null) {
+                            FilledChip(stringResource(R.string.theme_wallpaper_remove), selected = false, onClick = onClearWallpaper)
+                        }
+                    }
                     Text(stringResource(R.string.settings_clock_style), style = MaterialTheme.typography.bodyMedium)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         ClockStyle.entries.forEach {

@@ -41,6 +41,7 @@ private fun ThemeDef.toJsonObject(): JSONObject = JSONObject().apply {
     put("previewAccent", look.previewAccent)
     look.accent?.let { put("accent", it) }
     put("clockStyle", look.clockStyle.name)
+    look.wallpaper?.let { put("wallpaper", it) }
 }
 
 private inline fun <reified E : Enum<E>> JSONObject.enumOr(key: String, default: E): E =
@@ -75,6 +76,7 @@ private fun themeFromJsonObject(o: JSONObject, fallbackId: String): ThemeDef? {
             previewAccent = o.optLong("previewAccent", base.previewAccent),
             accent = if (o.has("accent")) o.optInt("accent") else null,
             clockStyle = o.enumOr("clockStyle", base.clockStyle),
+            wallpaper = o.optString("wallpaper", "").takeIf { isThemeWallpaperName(it) },
         ),
     )
 }
@@ -94,7 +96,9 @@ internal fun themesFromJson(json: String?): List<ThemeDef> {
 
 /** The shareable file: one theme under a marker and version so other JSON is refused. */
 fun themeToFileJson(theme: ThemeDef): String =
-    JSONObject().put(FILE_MARKER, FILE_VERSION).put("theme", theme.toJsonObject()).toString()
+    // The wallpaper is a file on this device only, so the shared file does not mention it.
+    JSONObject().put(FILE_MARKER, FILE_VERSION)
+        .put("theme", theme.copy(look = theme.look.copy(wallpaper = null)).toJsonObject()).toString()
 
 /**
  * Null for anything that is not a theme file, so a bad import changes nothing. [newId] replaces
@@ -104,5 +108,7 @@ fun themeFromFileJson(text: String, newId: String): ThemeDef? = runCatching {
     val root = JSONObject(text)
     if (!root.has(FILE_MARKER)) return@runCatching null
     val obj = root.optJSONObject("theme") ?: return@runCatching null
+    // A file never brings a wallpaper in: its name would point at someone else's file, or at none.
     themeFromJsonObject(obj.put("id", newId), newId)
+        ?.let { it.copy(look = it.look.copy(wallpaper = null)) }
 }.getOrNull()

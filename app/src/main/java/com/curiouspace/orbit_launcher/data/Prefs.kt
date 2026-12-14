@@ -170,6 +170,7 @@ class Prefs(private val context: Context) {
         val SEARCH_CONTACTS = booleanPreferencesKey("search_contacts")
         val SEARCH_SETTINGS = booleanPreferencesKey("search_settings")
         val SEARCH_CALCULATOR = booleanPreferencesKey("search_calculator")
+        val THEME_WALLPAPER = stringPreferencesKey("theme_wallpaper")
         val CALENDAR_AGENDA = booleanPreferencesKey("calendar_agenda")
         val CALENDAR_PREVIEW = booleanPreferencesKey("calendar_preview")
         val CALENDAR_HIDDEN = stringSetPreferencesKey("calendar_hidden_ids")
@@ -442,6 +443,9 @@ class Prefs(private val context: Context) {
     /** The user's own and imported themes (#01); the built-in presets live in code. */
     val savedThemes: Flow<List<ThemeDef>> =
         data.map { pref -> themesFromJson(pref[Keys.SAVED_THEMES]) }.distinctUntilChanged()
+
+    /** The wallpaper image the look in force set, so "Save as" can attach it; null when none was chosen. */
+    val themeWallpaper: Flow<String?> = data.map { it[Keys.THEME_WALLPAPER] }.distinctUntilChanged()
 
     /** ARGB seed for the launcher's accent; null follows the system palette, as before. */
     val accentColor: Flow<Int?> = data.map { it[Keys.ACCENT_COLOR] }.distinctUntilChanged()
@@ -1423,6 +1427,7 @@ class Prefs(private val context: Context) {
             it[Keys.SCRUB_BUBBLE_SHAPE] = t.scrubBubbleShape.name
             if (t.accent != null) it[Keys.ACCENT_COLOR] = t.accent else it.remove(Keys.ACCENT_COLOR)
             it[Keys.CLOCK_STYLE] = t.clockStyle.name
+            if (t.wallpaper != null) it[Keys.THEME_WALLPAPER] = t.wallpaper else it.remove(Keys.THEME_WALLPAPER)
         }
     }
 

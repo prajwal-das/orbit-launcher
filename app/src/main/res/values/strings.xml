@@ -328,6 +328,12 @@
     <string name="dark_mode_light">Light</string>
     <string name="dark_mode_dark">Dark</string>
     <string name="theme_edit">Edit</string>
+    <string name="theme_wallpaper">Wallpaper</string>
+    <string name="theme_wallpaper_detail">Setting one changes your phone\'s wallpaper now, and again whenever this theme is applied. Not included when a theme is exported</string>
+    <string name="theme_wallpaper_choose">Choose image</string>
+    <string name="theme_wallpaper_change">Change image</string>
+    <string name="theme_wallpaper_remove">Remove</string>
+    <string name="theme_wallpaper_failed">Could not set the wallpaper</string>
     <string name="theme_edit_title">Edit current look</string>
     <string name="theme_tab_icons">Icons</string>
     <string name="theme_tab_font">Font</string>

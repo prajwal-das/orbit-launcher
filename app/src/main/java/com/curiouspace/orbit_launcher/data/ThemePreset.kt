@@ -27,6 +27,13 @@ data class ThemePreset(
     val accent: Int? = null,
     /** The home clock block; WIDGET leaves the home screen as it was. */
     val clockStyle: ClockStyle = ClockStyle.WIDGET,
+    /**
+     * A wallpaper this theme sets when it is applied: the name of an image in the app's own storage
+     * (see [ThemeWallpaper]), or null to leave the wallpaper alone. Not part of [sameLook] — the
+     * wallpaper belongs to the system, and a theme must not read as "not applied" because the user
+     * changed it elsewhere. Never exported: the file exists on one device only.
+     */
+    val wallpaper: String? = null,
 )
 
 object ThemePresets {
