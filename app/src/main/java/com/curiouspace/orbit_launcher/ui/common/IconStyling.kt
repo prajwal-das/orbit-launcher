@@ -87,7 +87,7 @@ private fun Drawable.toSquareBitmap(px: Int): Bitmap {
     return bitmap
 }
 
-private fun shapePath(shape: IconShape, px: Int): Path {
+internal fun shapePath(shape: IconShape, px: Int): Path {
     val size = px.toFloat()
     val rect = RectF(0f, 0f, size, size)
     return Path().apply {

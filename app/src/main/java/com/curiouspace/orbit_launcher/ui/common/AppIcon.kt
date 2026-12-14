@@ -152,13 +152,12 @@ suspend fun warmIconCache(
 
     fun warm(app: AppInfo) {
         val override = overrides[app.key]
-        val styled = override == null && iconPack == null
+        val styled = (override == null && iconPack == null) || isGlyph(override)
         val own = if (styled) style else style.copy(shape = IconShape.SYSTEM, themed = false)
         val key = iconCacheKey(app, iconPack, override, px, own)
         if (IconCache.get(key) != null) return
         runCatching {
-            val drawable = resolveDrawable(context, orbitApp, app, iconPack, override)
-            val bitmap = renderIcon(drawable, px, own.shape, own.themed, own.background, own.foreground)
+            val bitmap = renderAppBitmap(context, orbitApp, app, iconPack, override, px, own)
             IconCache.put(key, bitmap.asImageBitmap())
         }
     }
@@ -243,7 +242,7 @@ fun AppIcon(app: AppInfo, sizeDp: Int, modifier: Modifier = Modifier) {
     // An override or an icon pack is a picture the user chose; neither is an adaptive icon
     // with layers to tint or a safe zone to cut into, so styling only applies to what the app
     // itself supplies.
-    val styled = overrideValue == null && iconPackPackage == null
+    val styled = (overrideValue == null && iconPackPackage == null) || isGlyph(overrideValue)
     val scheme = MaterialTheme.colorScheme
     val style = IconStyle(
         shape = if (styled) config.shape else IconShape.SYSTEM,
@@ -255,8 +254,7 @@ fun AppIcon(app: AppInfo, sizeDp: Int, modifier: Modifier = Modifier) {
     val cacheKey = iconCacheKey(app, iconPackPackage, overrideValue, px, style)
     val bitmap: ImageBitmap? = remember(cacheKey) {
         IconCache.get(cacheKey) ?: runCatching {
-            val drawable = resolveDrawable(context, orbitApp, app, iconPackPackage, overrideValue)
-            renderIcon(drawable, px, style.shape, style.themed, style.background, style.foreground)
+            renderAppBitmap(context, orbitApp, app, iconPackPackage, overrideValue, px, style)
                 .asImageBitmap()
                 .also { IconCache.put(cacheKey, it) }
         }.getOrNull()
@@ -361,6 +359,9 @@ internal fun decodeIconOverride(
 ): Drawable? = when {
     override == null -> null
 
+    override.startsWith(GLYPH_OVERRIDE_PREFIX) ->
+        decodeGlyphOverride(override)?.let { (name, tile) -> renderGlyph(context, name, tile) }
+
     override.startsWith(ICON_PACK_OVERRIDE_PREFIX) -> {
         val body = override.removePrefix(ICON_PACK_OVERRIDE_PREFIX)
         val split = body.lastIndexOf(':')
@@ -405,6 +406,28 @@ private fun renderSvg(context: Context, bytes: ByteArray): Drawable? {
 
 /** Big enough for the largest icon size on a dense screen. */
 private const val SVG_ICON_PX = 288
+
+private fun isGlyph(override: String?) = override?.startsWith(GLYPH_OVERRIDE_PREFIX) == true
+
+/**
+ * An app's finished icon. A bundled glyph follows the theme's icon shape and colours, unlike
+ * the other overrides, which are pictures the user chose and are drawn as they are.
+ */
+private fun renderAppBitmap(
+    context: Context,
+    orbitApp: OrbitApp,
+    app: AppInfo,
+    iconPack: String?,
+    override: String?,
+    px: Int,
+    style: IconStyle,
+): Bitmap {
+    val glyph = override?.let(::decodeGlyphOverride)
+        ?.let { (name, tile) -> renderGlyph(context, name, tile, px, style) as? BitmapDrawable }
+    if (glyph != null) return glyph.bitmap
+    val drawable = resolveDrawable(context, orbitApp, app, iconPack, override)
+    return renderIcon(drawable, px, style.shape, style.themed, style.background, style.foreground)
+}
 
 internal fun resolveDrawable(
     context: Context,

@@ -3,7 +3,9 @@ package com.curiouspace.orbit_launcher.ui.common
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -27,9 +29,19 @@ fun FolderIconImage(override: String, sizeDp: Int, modifier: Modifier = Modifier
     val orbitApp = context.applicationContext as OrbitApp
     val px = with(LocalDensity.current) { sizeDp.dp.roundToPx() }.coerceAtLeast(1)
 
-    val bitmap: ImageBitmap? = remember(override, px) {
+    val scheme = MaterialTheme.colorScheme
+    val style = IconStyle(
+        shape = LocalIconConfig.current.shape,
+        themed = false,
+        background = scheme.primaryContainer.toArgb(),
+        foreground = scheme.onPrimaryContainer.toArgb(),
+    )
+    val bitmap: ImageBitmap? = remember(override, px, style) {
         runCatching {
-            decodeIconOverride(context, orbitApp, override)?.toBitmap(px, px)?.asImageBitmap()
+            // A glyph takes the theme's shape and colours, as it does on an app.
+            val glyph = decodeGlyphOverride(override)
+                ?.let { (name, tile) -> renderGlyph(context, name, tile, px, style) }
+            (glyph ?: decodeIconOverride(context, orbitApp, override))?.toBitmap(px, px)?.asImageBitmap()
         }.getOrNull()
     }
 

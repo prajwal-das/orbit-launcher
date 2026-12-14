@@ -3,7 +3,12 @@ package com.curiouspace.orbit_launcher.ui.common
 
 import android.graphics.drawable.Drawable
 import android.widget.ImageView
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -53,6 +58,7 @@ private const val PER_PACK_MATCH_LIMIT = 60
 fun IconPickerScreen(
     appLabel: String,
     onPickPackIcon: (packPackage: String, drawableName: String) -> Unit,
+    onPickGlyph: (name: String, tileColor: Int) -> Unit,
     onPickFromGallery: () -> Unit,
     onResetIcon: () -> Unit,
     onBack: () -> Unit,
@@ -66,6 +72,11 @@ fun IconPickerScreen(
     // means the screen opens on a handful of matches rather than on every drawable a pack
     // ships, which is thousands and took a visible moment to lay out.
     var query by remember { mutableStateOf(appLabel) }
+    // Google's bundled Material icons, as opposed to the installed packs. Its own search term
+    // and tile colour, since the app's name rarely matches a glyph's.
+    var glyphMode by remember { mutableStateOf(false) }
+    var glyphQuery by remember { mutableStateOf("") }
+    var glyphTile by remember { mutableStateOf(GLYPH_TILE_THEME) }
     val surface = MaterialTheme.colorScheme.surface
 
     // Whichever packs the chips have narrowed us to — all of them, or the one picked.
@@ -109,8 +120,20 @@ fun IconPickerScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                Chip(stringResource(R.string.icon_picker_material), selected = glyphMode) { glyphMode = !glyphMode }
                 Chip(stringResource(R.string.icon_picker_gallery), selected = false, onClick = onPickFromGallery)
                 Chip(stringResource(R.string.icon_picker_reset), selected = false, onClick = onResetIcon)
+            }
+
+            if (glyphMode) {
+                GlyphPicker(
+                    query = glyphQuery,
+                    onQuery = { glyphQuery = it },
+                    tile = glyphTile,
+                    onTile = { glyphTile = it },
+                    onPick = { name -> onPickGlyph(name, glyphTile) },
+                )
+                return@Column
             }
 
             if (packs.isEmpty()) {
@@ -211,5 +234,97 @@ private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
         )
+    }
+}
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GlyphPicker(
+    query: String,
+    onQuery: (String) -> Unit,
+    tile: Int,
+    onTile: (Int) -> Unit,
+    onPick: (String) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        (listOf(GLYPH_TILE_THEME) + GLYPH_TILE_COLORS).forEach { color ->
+            val fill = if (color == GLYPH_TILE_THEME) scheme.primaryContainer else Color(color)
+            Surface(
+                shape = CircleShape,
+                color = fill,
+                border = BorderStroke(
+                    if (tile == color) 3.dp else 1.dp,
+                    if (tile == color) scheme.primary else scheme.outline.copy(alpha = 0.5f),
+                ),
+                modifier = Modifier.size(32.dp).clickable { onTile(color) },
+            ) {
+                if (color == GLYPH_TILE_THEME) {
+                    Icon(
+                        Icons.Filled.Palette,
+                        contentDescription = stringResource(R.string.icon_picker_tile_theme),
+                        tint = scheme.onPrimaryContainer,
+                        modifier = Modifier.padding(6.dp),
+                    )
+                }
+            }
+        }
+    }
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQuery,
+        singleLine = true,
+        label = { Text(stringResource(R.string.icon_picker_search)) },
+        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQuery("") }) {
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.icon_picker_clear_search))
+                }
+            }
+        },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+    )
+    val term = query.trim()
+    val names = remember(term) {
+        GLYPH_ICONS.keys.filter { term.isBlank() || it.contains(term, ignoreCase = true) }
+    }
+    if (names.isEmpty()) {
+        Text(
+            stringResource(R.string.icon_picker_no_matches, query),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(16.dp),
+        )
+        return
+    }
+    val tileFill = if (tile == GLYPH_TILE_THEME) scheme.primaryContainer else Color(tile)
+    val glyphColor = when {
+        tile == GLYPH_TILE_THEME -> scheme.onPrimaryContainer
+        tileFill.luminance() > 0.7f -> Color(0xFF212121)
+        else -> Color.White
+    }
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 64.dp),
+        contentPadding = PaddingValues(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        items(names, key = { it }) { name ->
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = tileFill,
+                modifier = Modifier.size(56.dp).clickable { onPick(name) },
+            ) {
+                Icon(
+                    GLYPH_ICONS.getValue(name),
+                    contentDescription = name,
+                    tint = glyphColor,
+                    modifier = Modifier.padding(14.dp),
+                )
+            }
+        }
     }
 }

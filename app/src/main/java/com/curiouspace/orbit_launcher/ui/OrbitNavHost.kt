@@ -85,6 +85,7 @@ import com.curiouspace.orbit_launcher.data.stripsOtherProfiles
 import com.curiouspace.orbit_launcher.media.isListenerEnabled
 import com.curiouspace.orbit_launcher.service.SystemUi
 import com.curiouspace.orbit_launcher.ui.common.IconPickerScreen
+import com.curiouspace.orbit_launcher.ui.common.encodeGlyphOverride
 import com.curiouspace.orbit_launcher.ui.common.IconStyle
 import com.curiouspace.orbit_launcher.ui.common.LocalIconConfig
 import com.curiouspace.orbit_launcher.ui.common.clearIconCache
@@ -1423,6 +1424,10 @@ fun OrbitNavHost(
                 appLabel = label,
                 onPickPackIcon = { packPkg, drawableName ->
                     applyIcon(encodePackOverride(packPkg, drawableName))
+                    navController.popBackStack()
+                },
+                onPickGlyph = { name, tile ->
+                    applyIcon(encodeGlyphOverride(name, tile))
                     navController.popBackStack()
                 },
                 onPickFromGallery = {

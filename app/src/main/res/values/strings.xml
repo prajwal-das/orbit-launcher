@@ -421,6 +421,8 @@
 
     <!-- Icon picker -->
     <string name="icon_picker_title">Icon for %1$s</string>
+    <string name="icon_picker_material">Material icons</string>
+    <string name="icon_picker_tile_theme">Follow theme</string>
     <string name="icon_picker_gallery">Gallery…</string>
     <string name="icon_picker_all">All</string>
     <string name="icon_picker_reset">Reset to default</string>
