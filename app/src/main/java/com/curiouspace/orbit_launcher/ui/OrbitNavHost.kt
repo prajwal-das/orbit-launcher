@@ -72,6 +72,7 @@ import com.curiouspace.orbit_launcher.data.QuickLaunchSlot
 import com.curiouspace.orbit_launcher.data.TextColorMode
 import com.curiouspace.orbit_launcher.data.DarkMode
 import com.curiouspace.orbit_launcher.data.ThemeDef
+import com.curiouspace.orbit_launcher.data.ClockStyle
 import com.curiouspace.orbit_launcher.data.ThemePresets
 import com.curiouspace.orbit_launcher.data.sameLook
 import com.curiouspace.orbit_launcher.data.themeFromFileJson
@@ -371,6 +372,7 @@ fun OrbitNavHost(
     val widgetsStacked by app.prefs.widgetsStacked.collectAsState(initial = false)
     val widgetHeightAuto by app.prefs.widgetHeightAuto.collectAsState(initial = false)
     val nowPlayingEnabled by app.prefs.nowPlayingEnabled.collectAsState(initial = false)
+    val clockStyle by app.prefs.clockStyle.collectAsState(initial = ClockStyle.WIDGET)
     val folders by app.prefs.folders.collectAsState(initial = emptyList())
     val widgetIds by app.prefs.widgetIds.collectAsState(initial = emptyList())
     val widgetSidePaddingDp by app.prefs.widgetSidePaddingDp.collectAsState(initial = sidePaddingDp)
@@ -1280,6 +1282,7 @@ fun OrbitNavHost(
                 scrubStyle = scrubStyle,
                 scrubBubbleShape = scrubBubbleShape,
                 accent = accentColor,
+                clockStyle = clockStyle,
             )
         }
 

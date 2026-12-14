@@ -40,6 +40,7 @@ private fun ThemeDef.toJsonObject(): JSONObject = JSONObject().apply {
     put("previewBottom", look.previewBottom)
     put("previewAccent", look.previewAccent)
     look.accent?.let { put("accent", it) }
+    put("clockStyle", look.clockStyle.name)
 }
 
 private inline fun <reified E : Enum<E>> JSONObject.enumOr(key: String, default: E): E =
@@ -73,6 +74,7 @@ private fun themeFromJsonObject(o: JSONObject, fallbackId: String): ThemeDef? {
             previewBottom = o.optLong("previewBottom", base.previewBottom),
             previewAccent = o.optLong("previewAccent", base.previewAccent),
             accent = if (o.has("accent")) o.optInt("accent") else null,
+            clockStyle = o.enumOr("clockStyle", base.clockStyle),
         ),
     )
 }

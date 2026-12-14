@@ -158,6 +158,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import com.curiouspace.orbit_launcher.R
+import com.curiouspace.orbit_launcher.data.ClockStyle
 import com.curiouspace.orbit_launcher.media.NotificationCountBus
 import com.curiouspace.orbit_launcher.media.NotificationLine
 import com.curiouspace.orbit_launcher.media.MAX_NOTIFICATION_LINES
@@ -170,6 +171,8 @@ private sealed interface HomeItem {
     data class FolderItem(val folder: Folder) : HomeItem
     /** Now Playing as a row of its own, placed like the widget slot (#208). */
     data object NowPlaying : HomeItem
+    /** The home clock block, a row of its own placed like the others. */
+    data object Clock : HomeItem
     /** A widget given a place of its own, outside the widget slot (#208). */
     data class LoneWidget(val id: Int) : HomeItem
 }
@@ -179,6 +182,7 @@ private val HomeItem.layoutToken: String?
     get() = when (this) {
         HomeItem.Widget -> HomeLayout.WIDGETS
         HomeItem.NowPlaying -> HomeLayout.NOW_PLAYING
+        HomeItem.Clock -> HomeLayout.CLOCK
         is HomeItem.LoneWidget -> HomeLayout.lone(id)
         is HomeItem.Favorite, is HomeItem.FolderItem -> null
     }
@@ -201,6 +205,7 @@ private fun buildHomeItems(
     layout: List<Pair<String, Int>>,
     showWidgetSlot: Boolean,
     showNowPlaying: Boolean,
+    showClock: Boolean,
     loneIds: Set<Int>,
 ): List<HomeItem> = HomeLayout.interleave(
     favorites.map { entry ->
@@ -214,6 +219,7 @@ private fun buildHomeItems(
     when (token) {
         HomeLayout.WIDGETS -> HomeItem.Widget.takeIf { showWidgetSlot }
         HomeLayout.NOW_PLAYING -> HomeItem.NowPlaying.takeIf { showNowPlaying }
+        HomeLayout.CLOCK -> HomeItem.Clock.takeIf { showClock }
         else -> HomeLayout.loneId(token)?.takeIf { it in loneIds }?.let { HomeItem.LoneWidget(it) }
     }
 }
@@ -405,8 +411,13 @@ fun HomeScreen(
     // Show the widget slot when a widget exists, and also in edit mode when there isn't one —
     // that placeholder is the only way back to the picker once a widget has been removed.
     val layout = remember(homeLayoutRaw, widgetPosition, widgetIds.isNotEmpty()) {
-        HomeLayout.parse(homeLayoutRaw, widgetPosition, widgetIds.isNotEmpty())
+        HomeLayout.withClock(HomeLayout.parse(homeLayoutRaw, widgetPosition, widgetIds.isNotEmpty()))
     }
+    val clockConfig = rememberClockConfig()
+    val clockScope = rememberCoroutineScope()
+    val clockPrefs = (LocalContext.current.applicationContext as com.curiouspace.orbit_launcher.OrbitApp).prefs
+    val onReplaceClockWithWidget = { clockScope.launch { clockPrefs.setClockStyle(ClockStyle.WIDGET) }; Unit }
+    val showClock = clockConfig.style != ClockStyle.WIDGET
     // A widget given its own place is drawn there and nowhere else; the slot keeps the rest.
     val loneIds = remember(layout, widgetIds) { HomeLayout.loneIds(layout).filter { it in widgetIds }.toSet() }
     val slotIds = remember(widgetIds, loneIds) { widgetIds.filterNot { it in loneIds } }
@@ -447,8 +458,8 @@ fun HomeScreen(
     val itemHeights = remember { HashMap<String, Int>() }
     val itemTops = remember { HashMap<String, Float>() }
 
-    val homeItems = remember(favorites, layout, showWidgetSlot, showNowPlaying, loneIds) {
-        buildHomeItems(favorites, layout, showWidgetSlot, showNowPlaying, loneIds)
+    val homeItems = remember(favorites, layout, showWidgetSlot, showNowPlaying, showClock, loneIds) {
+        buildHomeItems(favorites, layout, showWidgetSlot, showNowPlaying, showClock, loneIds)
     }
     val displayItems = dragOrder ?: homeItems
     // Read by the drag handles rather than captured by them. A handle's pointerInput is keyed
@@ -468,6 +479,7 @@ fun HomeScreen(
         is HomeItem.FolderItem -> folderToken(item.folder.id)
         HomeItem.Widget -> "widget"
         HomeItem.NowPlaying -> HomeLayout.NOW_PLAYING
+        HomeItem.Clock -> HomeLayout.CLOCK
         is HomeItem.LoneWidget -> HomeLayout.lone(item.id)
     }
 
@@ -1142,6 +1154,37 @@ fun HomeScreen(
                                 onSetPadding = { slot, v -> setPadding(slot, v) },
                                 dragHandle = dragHandle,
                             )
+                        }
+
+                        HomeItem.Clock -> Box {
+                            ClockBlock(
+                                config = clockConfig,
+                                contentColor = contentColor,
+                                interactive = !editMode,
+                                onReplaceWithWidget = { onReplaceClockWithWidget(); widgetActions.onAddWidget() },
+                                onOpenSettings = onOpenSettings,
+                                // First on a long list it would sit under the status bar, which the
+                                // rows below it are never scrolled up under.
+                                modifier = Modifier
+                                    .then(
+                                        if (index == 0) {
+                                            Modifier.windowInsetsPadding(topBarInsets.only(WindowInsetsSides.Top))
+                                        } else {
+                                            Modifier
+                                        },
+                                    )
+                                    .padding(horizontal = sidePaddingDp.dp)
+                                    .padding(top = 8.dp, bottom = 8.dp),
+                            )
+                            if (dragHandle != null) {
+                                DragHandle(
+                                    contentColor = contentColor,
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(end = EDIT_CONTROL_END_INSET)
+                                        .then(dragHandle),
+                                )
+                            }
                         }
 
                         is HomeItem.LoneWidget -> Box {

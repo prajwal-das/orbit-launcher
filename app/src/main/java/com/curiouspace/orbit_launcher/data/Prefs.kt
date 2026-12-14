@@ -167,6 +167,10 @@ class Prefs(private val context: Context) {
         val FOLDERS = stringPreferencesKey(PREF_FOLDERS)
         val SAVED_THEMES = stringPreferencesKey("saved_themes")
         val ACCENT_COLOR = intPreferencesKey("accent_color")
+        val CLOCK_STYLE = stringPreferencesKey("clock_style")
+        val CLOCK_SHOW_DATE = booleanPreferencesKey("clock_show_date")
+        val CLOCK_SHOW_BATTERY = booleanPreferencesKey("clock_show_battery")
+        val CLOCK_HOUR_FORMAT = stringPreferencesKey("clock_hour_format")
         val DARK_MODE = stringPreferencesKey("dark_mode")
         val NAME_OVERRIDES = stringPreferencesKey(PREF_NAME_OVERRIDES)
         val SEARCH_NICKNAMES = stringPreferencesKey(PREF_SEARCH_NICKNAMES)
@@ -433,6 +437,17 @@ class Prefs(private val context: Context) {
 
     /** ARGB seed for the launcher's accent; null follows the system palette, as before. */
     val accentColor: Flow<Int?> = data.map { it[Keys.ACCENT_COLOR] }.distinctUntilChanged()
+
+    /** The home screen's own clock; WIDGET (the default) leaves the home screen as it was. */
+    val clockStyle: Flow<ClockStyle> = data.map {
+        runCatching { ClockStyle.valueOf(it[Keys.CLOCK_STYLE] ?: ClockStyle.WIDGET.name) }.getOrDefault(ClockStyle.WIDGET)
+    }.distinctUntilChanged()
+    val clockShowDate: Flow<Boolean> = data.map { it[Keys.CLOCK_SHOW_DATE] ?: true }.distinctUntilChanged()
+    val clockShowBattery: Flow<Boolean> = data.map { it[Keys.CLOCK_SHOW_BATTERY] ?: true }.distinctUntilChanged()
+    val clockHourFormat: Flow<ClockHourFormat> = data.map {
+        runCatching { ClockHourFormat.valueOf(it[Keys.CLOCK_HOUR_FORMAT] ?: ClockHourFormat.SYSTEM.name) }
+            .getOrDefault(ClockHourFormat.SYSTEM)
+    }.distinctUntilChanged()
 
     val darkMode: Flow<DarkMode> = data.map { pref ->
         pref[Keys.DARK_MODE]?.let { runCatching { DarkMode.valueOf(it) }.getOrNull() } ?: DarkMode.SYSTEM
@@ -1386,6 +1401,7 @@ class Prefs(private val context: Context) {
             it[Keys.SCRUB_STYLE] = t.scrubStyle.name
             it[Keys.SCRUB_BUBBLE_SHAPE] = t.scrubBubbleShape.name
             if (t.accent != null) it[Keys.ACCENT_COLOR] = t.accent else it.remove(Keys.ACCENT_COLOR)
+            it[Keys.CLOCK_STYLE] = t.clockStyle.name
         }
     }
 
@@ -1415,6 +1431,22 @@ class Prefs(private val context: Context) {
 
     suspend fun setAccentColor(argb: Int?) {
         context.dataStore.edit { if (argb != null) it[Keys.ACCENT_COLOR] = argb else it.remove(Keys.ACCENT_COLOR) }
+    }
+
+    suspend fun setClockStyle(v: ClockStyle) {
+        context.dataStore.edit { it[Keys.CLOCK_STYLE] = v.name }
+    }
+
+    suspend fun setClockShowDate(v: Boolean) {
+        context.dataStore.edit { it[Keys.CLOCK_SHOW_DATE] = v }
+    }
+
+    suspend fun setClockShowBattery(v: Boolean) {
+        context.dataStore.edit { it[Keys.CLOCK_SHOW_BATTERY] = v }
+    }
+
+    suspend fun setClockHourFormat(v: ClockHourFormat) {
+        context.dataStore.edit { it[Keys.CLOCK_HOUR_FORMAT] = v.name }
     }
 
     suspend fun setDarkMode(v: DarkMode) {

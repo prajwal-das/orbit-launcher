@@ -25,6 +25,8 @@ data class ThemePreset(
     val previewAccent: Long,
     /** ARGB seed that recolours the launcher's own UI; null follows the system palette. */
     val accent: Int? = null,
+    /** The home clock block; WIDGET leaves the home screen as it was. */
+    val clockStyle: ClockStyle = ClockStyle.WIDGET,
 )
 
 object ThemePresets {
@@ -84,4 +86,5 @@ fun ThemePreset.sameLook(o: ThemePreset): Boolean =
     font == o.font && iconShape == o.iconShape && themedIcons == o.themedIcons &&
         textColorMode == o.textColorMode && showFavoriteIcons == o.showFavoriteIcons &&
         textShadow == o.textShadow && dimWallpaperAlpha == o.dimWallpaperAlpha &&
-        scrubStyle == o.scrubStyle && scrubBubbleShape == o.scrubBubbleShape && accent == o.accent
+        scrubStyle == o.scrubStyle && scrubBubbleShape == o.scrubBubbleShape && accent == o.accent &&
+        clockStyle == o.clockStyle

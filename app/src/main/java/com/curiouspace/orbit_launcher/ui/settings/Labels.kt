@@ -4,6 +4,8 @@ package com.curiouspace.orbit_launcher.ui.settings
 import androidx.annotation.StringRes
 import com.curiouspace.orbit_launcher.R
 import com.curiouspace.orbit_launcher.data.AppFont
+import com.curiouspace.orbit_launcher.data.ClockHourFormat
+import com.curiouspace.orbit_launcher.data.ClockStyle
 import com.curiouspace.orbit_launcher.data.DarkMode
 import com.curiouspace.orbit_launcher.data.AzStripVisibility
 import com.curiouspace.orbit_launcher.data.EdgeSide
@@ -108,4 +110,22 @@ fun IconShape.labelRes(): Int = when (this) {
 fun IconSide.labelRes(): Int = when (this) {
     IconSide.LEFT -> R.string.alignment_left
     IconSide.RIGHT -> R.string.alignment_right
+}
+
+fun ClockStyle.labelRes(): Int = when (this) {
+    ClockStyle.WIDGET -> R.string.clock_style_widget
+    ClockStyle.BIG_LEFT -> R.string.clock_style_big_left
+    ClockStyle.BIG_CENTER -> R.string.clock_style_big_center
+    ClockStyle.THIN_CENTER -> R.string.clock_style_thin_center
+    ClockStyle.STACKED -> R.string.clock_style_stacked
+    ClockStyle.MONO -> R.string.clock_style_mono
+    ClockStyle.DOTTED -> R.string.clock_style_dotted
+    ClockStyle.COMPACT -> R.string.clock_style_compact
+    ClockStyle.DATE_ONLY -> R.string.clock_style_date_only
+}
+
+fun ClockHourFormat.labelRes(): Int = when (this) {
+    ClockHourFormat.SYSTEM -> R.string.clock_hours_system
+    ClockHourFormat.H12 -> R.string.clock_hours_12
+    ClockHourFormat.H24 -> R.string.clock_hours_24
 }

@@ -402,6 +402,9 @@ fun SettingsScreen(
                 onClick = onOpenThemes,
             )
         },
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_clock_style), "clock date battery time hour") {
+            ClockSettings()
+        },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_preview)) {
             RowPreview(previewApp, iconSizeDp, labelSizeSp, font, fontFile, itemSpacingDp)
         },
@@ -1385,7 +1388,7 @@ private fun RowDivider() {
 }
 
 @Composable
-private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+internal fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

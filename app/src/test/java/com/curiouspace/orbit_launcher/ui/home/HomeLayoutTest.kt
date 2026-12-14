@@ -54,4 +54,12 @@ class HomeLayoutTest {
         assertEquals(listOf(7), HomeLayout.loneIds(detached))
         assertEquals(layout, HomeLayout.attach(detached, 7))
     }
+
+    @Test
+    fun `an old layout gains the clock first and keeps its order`() {
+        val old = HomeLayout.parse("widgets\t1\nnowplaying\t1", widgetPosition = 1, hasWidget = true)
+        val withClock = HomeLayout.withClock(old)
+        assertEquals(listOf("clock", "widgets", "nowplaying"), withClock.map { it.first })
+        assertEquals(withClock, HomeLayout.withClock(withClock))
+    }
 }

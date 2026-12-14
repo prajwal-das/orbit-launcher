@@ -20,3 +20,20 @@ Must respect widget slot geometry and the A-Z "clear of widgets" logic (ARCHITEC
 
 ## Acceptance
 Each style renders at largest font scale without clipping; battery updates via `ACTION_BATTERY_CHANGED` sticky receiver (no permission); switching to WIDGET restores today's behaviour exactly.
+
+## Status
+**Done** (uncommitted). Verified on the emulator: style picker with live previews, big-left and dotted
+on the home screen, ticking time, clock clear of the status bar, tap time → alarms app, long-press →
+"Replace clock with widget" (sets style to None and opens the widget picker) / "Home clock" settings,
+font scale 2.0 (dotted, the widest) without clipping. Unit tests and lint pass; clean build launches,
+VerifyError 0.
+
+`ClockStyle` (8 styles + WIDGET = off) and pure `ClockSpec` in `data/ClockStyle.kt`; `ClockBlock` in
+`ui/home` is a home row with layout token `clock` (`HomeLayout.withClock` puts it first for layouts
+stored before it existed); settings in `ui/settings/ClockSettings.kt` read prefs themselves to avoid
+growing `SettingsScreen`/`HomeRoute` parameters. Per-theme via `ThemePreset.clockStyle`. Tap date →
+calendar (doc 06 replaces it with the agenda).
+
+Deliberately not here: weather variants (blocked, doc 13: no INTERNET) and an events variant (needs
+the calendar agenda from doc 06, which will add it as a style). The "dotted" look is text-only
+(monospace, wide tracking, dot separator) as the Scope asked, not a dot-matrix font.

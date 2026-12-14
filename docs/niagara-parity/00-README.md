@@ -35,7 +35,7 @@ Order = value ÷ effort, respecting dependencies. Effort: S ≈ a session, M ≈
 | 00-A | (below) | Fix VerifyError in `HomeRoute` | — | **done** (R8 pin) | S | — |
 | 01 | `01-theme-editor.md` | Theme editor, My Themes, import/export | Pro (edit, >3 themes) | **partly done**: presets + My Themes (save/rename/delete/export/import); editor tabs done, no from-scratch Create | M | — |
 | 02 | `02-theme-colors-dark.md` | Accent colour + dark/light override | Free/Pro mix | **done** (uncommitted) | S | 01 |
-| 03 | `03-clock-styles.md` | Home clock styles, date, battery | Pro (styles) | clock widget only | M | 01 |
+| 03 | `03-clock-styles.md` | Home clock styles, date, battery | Pro (styles) | **done** (uncommitted, device-verified): 8 styles, date/battery/12-24h, per-theme, replace-with-widget; events variant → 06 | M | 01 |
 | 05 | `05-smart-search.md` | Apps + contacts + settings + web | unverified | apps + web | M | — |
 | 06 | `06-calendar-agenda.md` | Date tap → agenda, event preview | Pro | none | M | — |
 | 07 | `07-notifications-reply.md` | Read & reply from home | Free (reply) | badges + previews | M | — |

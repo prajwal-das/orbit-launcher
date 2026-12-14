@@ -13,6 +13,7 @@ package com.curiouspace.orbit_launcher.ui.home
 object HomeLayout {
     const val WIDGETS = "widgets"
     const val NOW_PLAYING = "nowplaying"
+    const val CLOCK = "clock"
     private const val LONE_PREFIX = "widget:"
 
     fun lone(widgetId: Int) = "$LONE_PREFIX$widgetId"
@@ -39,6 +40,14 @@ object HomeLayout {
         val missing = default(widgetPosition, hasWidget).filter { (token, _) -> stored.none { it.first == token } }
         return stored + missing
     }
+
+    /**
+     * [layout] with the clock block in it. Kept out of [parse] and [default] on purpose: a layout
+     * stored before the clock existed must read the same as it always did, and the clock then
+     * simply goes first, above everything, until it is dragged somewhere else.
+     */
+    fun withClock(layout: List<Pair<String, Int>>): List<Pair<String, Int>> =
+        if (layout.any { it.first == CLOCK }) layout else listOf(CLOCK to 0) + layout
 
     fun encode(layout: List<Pair<String, Int>>): String =
         layout.joinToString("\n") { (token, pos) -> "$token\t$pos" }
