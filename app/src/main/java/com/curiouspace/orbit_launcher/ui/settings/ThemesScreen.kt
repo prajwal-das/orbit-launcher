@@ -26,7 +26,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.curiouspace.orbit_launcher.data.THEME_NAME_MAX
+import com.curiouspace.orbit_launcher.data.ThemeDef
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -64,26 +73,43 @@ private fun nameRes(id: String): Int = when (id) {
     else -> R.string.theme_material
 }
 
+private sealed interface NameDialog {
+    data object Save : NameDialog
+    data class Rename(val theme: ThemeDef) : NameDialog
+}
+
 /**
  * Pick a look by seeing it.
  *
- * Each page is drawn from the preset's own values with the real font and the real icon shape, so
- * what is previewed is what applying does. [applied] is the preset currently in force (null once
- * anything has been changed by hand), which is what turns the button into a confirmation.
+ * Each page is drawn from the theme's own values with the real font and the real icon shape, so
+ * what is previewed is what applying does. Built-in presets come first, then the user's saved and
+ * imported themes. [applied] is the theme currently in force (null once anything has been
+ * changed by hand), which is what turns the button into a confirmation and what offers
+ * "Save current look" instead.
  */
 @Composable
 fun ThemesScreen(
     applied: ThemePreset?,
+    saved: List<ThemeDef>,
     onApply: (ThemePreset) -> Unit,
+    onSaveCurrent: (String) -> Unit,
+    onRename: (ThemeDef, String) -> Unit,
+    onDelete: (ThemeDef) -> Unit,
+    onExport: (ThemeDef) -> Unit,
+    onImport: () -> Unit,
+    onEdit: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val themes = ThemePresets.ALL
-    val start = themes.indexOfFirst { it.id == applied?.id }.coerceAtLeast(0)
-    val pager = rememberPagerState(initialPage = start) { themes.size }
+    val builtIn = ThemePresets.ALL
+    val looks = builtIn + saved.map { it.look }
+    val start = looks.indexOfFirst { it.id == applied?.id }.coerceAtLeast(0)
+    val pager = rememberPagerState(initialPage = start) { looks.size }
     // Anchored to the page, not to the pager's scroll: the button must describe the card
     // that has settled, never one half-way past.
-    val current = themes[pager.settledPage.coerceIn(themes.indices)]
+    val current = looks[pager.settledPage.coerceIn(looks.indices)]
+    val currentSaved = saved.firstOrNull { it.id == current.id }
     val isApplied = applied?.id == current.id
+    var dialog by remember { mutableStateOf<NameDialog?>(null) }
 
     Column(
         Modifier
@@ -97,7 +123,13 @@ fun ThemesScreen(
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
             }
-            Text(stringResource(R.string.settings_themes), style = MaterialTheme.typography.titleLarge)
+            Text(
+                stringResource(R.string.settings_themes),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onEdit) { Text(stringResource(R.string.theme_edit)) }
+            TextButton(onClick = onImport) { Text(stringResource(R.string.theme_import)) }
         }
         HorizontalPager(
             state = pager,
@@ -106,7 +138,7 @@ fun ThemesScreen(
             pageSpacing = 16.dp,
             verticalAlignment = Alignment.CenterVertically,
         ) { page ->
-            val t = themes[page]
+            val t = looks[page]
             // Neighbours sit smaller, which is what says "swipe" without a hint.
             val offset = (pager.currentPage - page + pager.currentPageOffsetFraction)
             val scale by animateFloatAsState(
@@ -119,7 +151,7 @@ fun ThemesScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                stringResource(nameRes(current.id)),
+                currentSaved?.name ?: stringResource(nameRes(current.id)),
                 style = MaterialTheme.typography.titleMedium,
                 fontFamily = fontFamilyOf(current.font, null),
             )
@@ -131,7 +163,57 @@ fun ThemesScreen(
                 }
                 Text(stringResource(if (isApplied) R.string.theme_applied else R.string.theme_apply))
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (currentSaved != null) {
+                    TextButton(onClick = { dialog = NameDialog.Rename(currentSaved) }) {
+                        Text(stringResource(R.string.theme_rename))
+                    }
+                    TextButton(onClick = { onExport(currentSaved) }) { Text(stringResource(R.string.theme_export)) }
+                    TextButton(onClick = { onDelete(currentSaved) }) { Text(stringResource(R.string.theme_delete)) }
+                } else if (applied == null) {
+                    // Only offered while the live look is not already a theme: otherwise it
+                    // would save a duplicate of what is on the card.
+                    TextButton(onClick = { dialog = NameDialog.Save }) {
+                        Text(stringResource(R.string.theme_save_current))
+                    }
+                }
+            }
         }
+    }
+
+    dialog?.let { d ->
+        var name by rememberSaveable(d) {
+            mutableStateOf((d as? NameDialog.Rename)?.theme?.name.orEmpty())
+        }
+        AlertDialog(
+            onDismissRequest = { dialog = null },
+            title = {
+                Text(stringResource(if (d is NameDialog.Save) R.string.theme_save_current else R.string.theme_rename))
+            },
+            text = {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it.take(THEME_NAME_MAX) },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.theme_name)) },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = name.isNotBlank(),
+                    onClick = {
+                        when (d) {
+                            is NameDialog.Save -> onSaveCurrent(name.trim())
+                            is NameDialog.Rename -> onRename(d.theme, name.trim())
+                        }
+                        dialog = null
+                    },
+                ) { Text(stringResource(R.string.action_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
     }
 }
 
@@ -146,8 +228,8 @@ private val SAMPLE_APPS = listOf("Phone", "Chrome", "Gmail", "Messages", "Photos
 private val SAMPLE_LETTERS = listOf("C", "D", "G", "M", "P", "S", "V")
 
 @Composable
-private fun ThemePreviewCard(t: ThemePreset, modifier: Modifier = Modifier) {
-    val accent = Color(t.previewAccent)
+internal fun ThemePreviewCard(t: ThemePreset, modifier: Modifier = Modifier) {
+    val accent = Color(t.accent ?: t.previewAccent.toInt())
     val top = Color(t.previewTop)
     val bottom = Color(t.previewBottom)
     val backdropIsLight = ((top.luminance() + bottom.luminance()) / 2f) > 0.5f

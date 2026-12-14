@@ -23,6 +23,8 @@ data class ThemePreset(
     val previewTop: Long,
     val previewBottom: Long,
     val previewAccent: Long,
+    /** ARGB seed that recolours the launcher's own UI; null follows the system palette. */
+    val accent: Int? = null,
 )
 
 object ThemePresets {
@@ -82,4 +84,4 @@ fun ThemePreset.sameLook(o: ThemePreset): Boolean =
     font == o.font && iconShape == o.iconShape && themedIcons == o.themedIcons &&
         textColorMode == o.textColorMode && showFavoriteIcons == o.showFavoriteIcons &&
         textShadow == o.textShadow && dimWallpaperAlpha == o.dimWallpaperAlpha &&
-        scrubStyle == o.scrubStyle && scrubBubbleShape == o.scrubBubbleShape
+        scrubStyle == o.scrubStyle && scrubBubbleShape == o.scrubBubbleShape && accent == o.accent

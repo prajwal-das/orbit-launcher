@@ -21,6 +21,7 @@ import android.graphics.Typeface
 import androidx.compose.ui.text.font.FontFamily
 import java.io.File
 import com.curiouspace.orbit_launcher.data.AppFont
+import com.curiouspace.orbit_launcher.data.DarkMode
 
 fun AppFont.toFontFamily(): FontFamily = when (this) {
     AppFont.SYSTEM -> FontFamily.Default
@@ -95,9 +96,15 @@ private val OrbitShapes = Shapes(
 fun OrbitTheme(
     font: AppFont = AppFont.SYSTEM,
     fontFile: String? = null,
+    accent: Int? = null,
+    darkMode: DarkMode = DarkMode.SYSTEM,
     content: @Composable () -> Unit,
 ) {
-    val darkTheme = isSystemInDarkTheme()
+    val darkTheme = when (darkMode) {
+        DarkMode.SYSTEM -> isSystemInDarkTheme()
+        DarkMode.LIGHT -> false
+        DarkMode.DARK -> true
+    }
     val context = LocalContext.current
     // On Android 12+, use the system's Material You palette (derived from the user's
     // wallpaper) so Settings/dialogs feel like stock Android instead of a bespoke skin;
@@ -108,7 +115,16 @@ fun OrbitTheme(
     } else {
         if (darkTheme) DarkColors else LightColors
     }
-    val colors = baseColors.copy(background = Color.Transparent)
+    // A chosen accent replaces the primary and container roles; every other role keeps coming
+    // from the system palette, so surfaces and text still match the rest of the device.
+    val colors = (accent?.let { seed ->
+        val r = accentRoles(seed, darkTheme)
+        baseColors.copy(
+            primary = Color(r.primary), onPrimary = Color(r.onPrimary),
+            primaryContainer = Color(r.primaryContainer), onPrimaryContainer = Color(r.onPrimaryContainer),
+            secondaryContainer = Color(r.secondaryContainer), onSecondaryContainer = Color(r.onSecondaryContainer),
+        )
+    } ?: baseColors).copy(background = Color.Transparent)
     val baseTypography = MaterialTheme.typography
     val fontFamily = fontFamilyOf(font, fontFile)
     val typography = baseTypography.copy(

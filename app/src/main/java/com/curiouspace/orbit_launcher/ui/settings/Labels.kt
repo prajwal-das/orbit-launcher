@@ -4,6 +4,7 @@ package com.curiouspace.orbit_launcher.ui.settings
 import androidx.annotation.StringRes
 import com.curiouspace.orbit_launcher.R
 import com.curiouspace.orbit_launcher.data.AppFont
+import com.curiouspace.orbit_launcher.data.DarkMode
 import com.curiouspace.orbit_launcher.data.AzStripVisibility
 import com.curiouspace.orbit_launcher.data.EdgeSide
 import com.curiouspace.orbit_launcher.data.ScrubStyle
@@ -38,6 +39,13 @@ fun TextColorMode.labelRes(): Int = when (this) {
     TextColorMode.DARK -> R.string.text_color_dark
     TextColorMode.MATERIAL -> R.string.text_color_material
     TextColorMode.CUSTOM -> R.string.text_color_custom
+}
+
+@StringRes
+fun DarkMode.labelRes(): Int = when (this) {
+    DarkMode.SYSTEM -> R.string.dark_mode_system
+    DarkMode.LIGHT -> R.string.dark_mode_light
+    DarkMode.DARK -> R.string.dark_mode_dark
 }
 
 @StringRes

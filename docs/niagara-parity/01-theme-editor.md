@@ -1,7 +1,7 @@
 # 01 — Theme editor, My Themes, import/export
 
 **Niagara tier:** 3 ready-made themes Free, "over 18" Pro; editing a theme's icons/fonts/clock is Pro; community themes Pro.
-**Status:** presets screen built (7 fixed presets, `ThemePreset.kt`, `ThemesScreen.kt`), uncommitted.
+**Status:** presets (7) plus My Themes done, uncommitted: `ThemeDef.kt` (JSON in one key, `saved_themes`; `.orbittheme.json` files with a marker and version, unknown/missing fields tolerated, custom font and custom text colour never exported), `ThemesScreen` is one carousel of built-in then saved themes with Save current look / Rename / Export / Delete / Import, `ThemeDefTest`. Editor done: `ThemeEditorScreen` (route `themes/edit`, opened from the hub's Edit) edits the live look with a preview and Icons / Font / Colours / More tabs, and Save as theme. Theme apply and the editor now clear the icon cache (previously a preset changing shape/tint could leave stale icons). Not done: a from-scratch Create flow, per-theme vs global field split beyond what `applyTheme` writes. Not exercised by hand on the emulator: only clean-build launch, no VerifyError, tests and lint.
 
 ## Niagara behaviour
 - **Observed:** Settings → Themes is a hub: *Create Theme* ("from scratch"), *Edit Current Theme*, *My Themes* ("custom creations and imported themes"), *Ready-Made Themes*, *Community Themes*. Ready-made = swipeable carousel of live previews + "Apply theme". Editor = live phone preview with 5 bottom tabs: App icons, Clock style, Font, Theme colour, Global settings, and a ✓ to save.

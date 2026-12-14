@@ -30,6 +30,9 @@ enum class EdgeSide { LEFT, RIGHT, BOTH }
 /** How the A-Z strip moves under a fingertip. */
 enum class ScrubStyle { BELL, RIPPLE }
 
+/** Whether the launcher's own screens follow the device's dark mode or ignore it. */
+enum class DarkMode { SYSTEM, LIGHT, DARK }
+
 /** The bubble that shows the letter under a finger on the A-Z strip, or none at all. */
 enum class ScrubBubbleShape { ROUNDED, CIRCLE, SQUARE, HIDDEN }
 
@@ -162,6 +165,9 @@ class Prefs(private val context: Context) {
         val FREQUENT_PINNED = stringSetPreferencesKey(PREF_FREQUENT_PINNED)
         val FAVORITES = stringPreferencesKey(PREF_FAVORITES)
         val FOLDERS = stringPreferencesKey(PREF_FOLDERS)
+        val SAVED_THEMES = stringPreferencesKey("saved_themes")
+        val ACCENT_COLOR = intPreferencesKey("accent_color")
+        val DARK_MODE = stringPreferencesKey("dark_mode")
         val NAME_OVERRIDES = stringPreferencesKey(PREF_NAME_OVERRIDES)
         val SEARCH_NICKNAMES = stringPreferencesKey(PREF_SEARCH_NICKNAMES)
         val ICON_OVERRIDES = stringPreferencesKey(PREF_ICON_OVERRIDES)
@@ -420,6 +426,17 @@ class Prefs(private val context: Context) {
 
     val folders: Flow<List<Folder>> =
         data.map { pref -> foldersFromJson(pref[Keys.FOLDERS]) }.distinctUntilChanged()
+
+    /** The user's own and imported themes (#01); the built-in presets live in code. */
+    val savedThemes: Flow<List<ThemeDef>> =
+        data.map { pref -> themesFromJson(pref[Keys.SAVED_THEMES]) }.distinctUntilChanged()
+
+    /** ARGB seed for the launcher's accent; null follows the system palette, as before. */
+    val accentColor: Flow<Int?> = data.map { it[Keys.ACCENT_COLOR] }.distinctUntilChanged()
+
+    val darkMode: Flow<DarkMode> = data.map { pref ->
+        pref[Keys.DARK_MODE]?.let { runCatching { DarkMode.valueOf(it) }.getOrNull() } ?: DarkMode.SYSTEM
+    }.distinctUntilChanged()
 
     val nameOverrides: Flow<Map<String, String>> =
         data.map { pref -> jsonToMap(pref[Keys.NAME_OVERRIDES]) }.distinctUntilChanged()
@@ -1368,7 +1385,40 @@ class Prefs(private val context: Context) {
             it[Keys.DIM_WALLPAPER_ALPHA] = t.dimWallpaperAlpha
             it[Keys.SCRUB_STYLE] = t.scrubStyle.name
             it[Keys.SCRUB_BUBBLE_SHAPE] = t.scrubBubbleShape.name
+            if (t.accent != null) it[Keys.ACCENT_COLOR] = t.accent else it.remove(Keys.ACCENT_COLOR)
         }
+    }
+
+    /** Adds [theme], or replaces the saved theme with the same id. */
+    suspend fun saveTheme(theme: ThemeDef) {
+        context.dataStore.edit {
+            val rest = themesFromJson(it[Keys.SAVED_THEMES]).filter { t -> t.id != theme.id }
+            it[Keys.SAVED_THEMES] = themesToJson(rest + theme)
+        }
+    }
+
+    suspend fun renameTheme(id: String, name: String) {
+        val clean = name.trim().take(THEME_NAME_MAX)
+        if (clean.isEmpty()) return
+        context.dataStore.edit {
+            it[Keys.SAVED_THEMES] = themesToJson(
+                themesFromJson(it[Keys.SAVED_THEMES]).map { t -> if (t.id == id) t.copy(name = clean) else t },
+            )
+        }
+    }
+
+    suspend fun deleteTheme(id: String) {
+        context.dataStore.edit {
+            it[Keys.SAVED_THEMES] = themesToJson(themesFromJson(it[Keys.SAVED_THEMES]).filter { t -> t.id != id })
+        }
+    }
+
+    suspend fun setAccentColor(argb: Int?) {
+        context.dataStore.edit { if (argb != null) it[Keys.ACCENT_COLOR] = argb else it.remove(Keys.ACCENT_COLOR) }
+    }
+
+    suspend fun setDarkMode(v: DarkMode) {
+        context.dataStore.edit { it[Keys.DARK_MODE] = v.name }
     }
 
     suspend fun setDimHomeAlpha(v: Float) {

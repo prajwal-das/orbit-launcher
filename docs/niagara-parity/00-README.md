@@ -33,8 +33,8 @@ Order = value ÷ effort, respecting dependencies. Effort: S ≈ a session, M ≈
 | # | Doc | Feature | Niagara tier | Orbit today | Effort | Depends on |
 |---|-----|---------|--------------|-------------|--------|-----------|
 | 00-A | (below) | Fix VerifyError in `HomeRoute` | — | **done** (R8 pin) | S | — |
-| 01 | `01-theme-editor.md` | Theme editor, My Themes, import/export | Pro (edit, >3 themes) | 7 fixed presets (uncommitted) | M | — |
-| 02 | `02-theme-colors-dark.md` | Accent colour + dark/light override | Free/Pro mix | Material You only | S | 01 |
+| 01 | `01-theme-editor.md` | Theme editor, My Themes, import/export | Pro (edit, >3 themes) | **partly done**: presets + My Themes (save/rename/delete/export/import); editor tabs done, no from-scratch Create | M | — |
+| 02 | `02-theme-colors-dark.md` | Accent colour + dark/light override | Free/Pro mix | **done** (uncommitted) | S | 01 |
 | 03 | `03-clock-styles.md` | Home clock styles, date, battery | Pro (styles) | clock widget only | M | 01 |
 | 05 | `05-smart-search.md` | Apps + contacts + settings + web | unverified | apps + web | M | — |
 | 06 | `06-calendar-agenda.md` | Date tap → agenda, event preview | Pro | none | M | — |
@@ -59,7 +59,10 @@ subagent's report of the public pages. Articles not read: calendar (76, 112), we
 widget (11), search/notification gesture (90), hidden apps in search (111), Icon Assistant (130),
 move clock (156), double tap to sleep (19), custom fonts (79), theme sharing (193).
 
-### 00-A. VerifyError in HomeRoute — DONE (uncommitted)
+### 00-A. VerifyError in HomeRoute — split further, still watch it
+The R8 pin alone did not hold: after adding strings for doc 01 a clean build failed again on the same `WindowInsets` register move. Moving the gesture-inset read out of `HomeRoute` (`gestureInsetDp`) made it launch. Then split `HomeRoute` (1401 → 1219 lines): app-list model building is `rememberAppListModels` (`HomeListModels.kt`) and the folder dialogs are `FolderDialogs` (`FolderDialogs.kt`). A clean build with 40 extra throwaway strings also launches. Not proven fixed (the compiler bug is not understood), so keep doing a clean build + launch + `VerifyError` check; the remaining body is still one large function (gestures, edge zones, overlay) and could be split further.
+
+(original notes:)
 Root cause: D8 (bundled with AGP 8.5.2) miscompiles the very large `HomeRoute` composable
 (`copy1 v7<-v299`, a >256-register method). Not caused by app logic: clean builds with an unchanged
 `HomeRoute` crashed or not depending only on the resource set. Fix: `buildscript` classpath

@@ -70,7 +70,13 @@ import com.curiouspace.orbit_launcher.data.IconSide
 import com.curiouspace.orbit_launcher.data.HomePaddings
 import com.curiouspace.orbit_launcher.data.QuickLaunchSlot
 import com.curiouspace.orbit_launcher.data.TextColorMode
+import com.curiouspace.orbit_launcher.data.DarkMode
+import com.curiouspace.orbit_launcher.data.ThemeDef
 import com.curiouspace.orbit_launcher.data.ThemePresets
+import com.curiouspace.orbit_launcher.data.sameLook
+import com.curiouspace.orbit_launcher.data.themeFromFileJson
+import com.curiouspace.orbit_launcher.data.themeToFileJson
+import java.util.UUID
 import androidx.compose.ui.res.stringResource
 import com.curiouspace.orbit_launcher.R
 import com.curiouspace.orbit_launcher.data.folderIdFromToken
@@ -94,6 +100,7 @@ import com.curiouspace.orbit_launcher.ui.settings.HiddenAppsScreen
 import com.curiouspace.orbit_launcher.ui.theme.DEFAULT_SHADOW_STRENGTH
 import com.curiouspace.orbit_launcher.ui.settings.ManageFavoritesScreen
 import com.curiouspace.orbit_launcher.ui.settings.SettingsScreen
+import com.curiouspace.orbit_launcher.ui.settings.ThemeEditorScreen
 import com.curiouspace.orbit_launcher.ui.settings.ThemesScreen
 import com.curiouspace.orbit_launcher.ui.theme.rememberContentColor
 import com.curiouspace.orbit_launcher.widget.ClockWidgetProvider
@@ -344,6 +351,7 @@ fun OrbitNavHost(
     val edgeSide by app.prefs.edgeSide.collectAsState(initial = EdgeSide.RIGHT)
     val scrubStyle by app.prefs.scrubStyle.collectAsState(initial = ScrubStyle.BELL)
     val scrubBubbleShape by app.prefs.scrubBubbleShape.collectAsState(initial = ScrubBubbleShape.ROUNDED)
+    val accentColor by app.prefs.accentColor.collectAsState(initial = null)
     val scrubReachPercent by app.prefs.scrubReachPercent.collectAsState(initial = 100)
     val rippleParams by app.prefs.rippleParams.collectAsState(initial = RippleParams())
     val azStripVisibility by app.prefs.azStripVisibility.collectAsState(initial = AzStripVisibility.NEVER)
@@ -1258,25 +1266,103 @@ fun OrbitNavHost(
             )
         }
 
+        // The settings in force as one look, for the themes hub and the editor to share.
+        val liveThemeLook = {
+            ThemePresets.ALL.first().copy(
+                font = font,
+                iconShape = iconShape,
+                themedIcons = themedIcons,
+                textColorMode = textColorMode,
+                showFavoriteIcons = showFavoriteIcons,
+                textShadow = textShadow,
+                dimWallpaperAlpha = dimWallpaperAlpha,
+                scrubStyle = scrubStyle,
+                scrubBubbleShape = scrubBubbleShape,
+                accent = accentColor,
+            )
+        }
+
+        composable("themes/edit") {
+            ThemeEditorScreen(
+                look = liveThemeLook(),
+                darkMode = app.prefs.darkMode.collectAsState(initial = DarkMode.SYSTEM).value,
+                onDarkMode = { scope.launch { app.prefs.setDarkMode(it) } },
+                onChange = { scope.launch { app.prefs.applyTheme(it); clearIconCache() } },
+                onSave = { name ->
+                    scope.launch {
+                        app.prefs.saveTheme(ThemeDef(name, liveThemeLook().copy(id = "saved-" + UUID.randomUUID())))
+                    }
+                    navController.popBackStack()
+                },
+                onBack = { navController.popBackStack() },
+            )
+        }
+
         composable("themes") {
             // Read back from the live settings, so the button says "Applied" only while the
             // look really is that preset and goes live again after any hand edit.
-            val applied = ThemePresets.matching(
-                ThemePresets.ALL.first().copy(
-                    font = font,
-                    iconShape = iconShape,
-                    themedIcons = themedIcons,
-                    textColorMode = textColorMode,
-                    showFavoriteIcons = showFavoriteIcons,
-                    textShadow = textShadow,
-                    dimWallpaperAlpha = dimWallpaperAlpha,
-                    scrubStyle = scrubStyle,
-                    scrubBubbleShape = scrubBubbleShape,
-                ),
-            )
+            val liveLook = liveThemeLook()
+            val applied = ThemePresets.matching(liveLook)
+            val savedThemes by app.prefs.savedThemes.collectAsState(initial = emptyList())
+            var exporting by remember { mutableStateOf<ThemeDef?>(null) }
+            val themeExport = rememberLauncherForActivityResult(
+                ActivityResultContracts.CreateDocument("application/json"),
+            ) { uri ->
+                val theme = exporting
+                exporting = null
+                if (uri == null || theme == null) return@rememberLauncherForActivityResult
+                scope.launch {
+                    val ok = withContext(Dispatchers.IO) {
+                        runCatching {
+                            context.contentResolver.openOutputStream(uri)
+                                ?.use { it.write(themeToFileJson(theme).toByteArray()) } != null
+                        }.getOrDefault(false)
+                    }
+                    Toast.makeText(
+                        context,
+                        if (ok) R.string.theme_export_done else R.string.settings_backup_failed,
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
+            val themeImport = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                if (uri == null) return@rememberLauncherForActivityResult
+                scope.launch {
+                    val text = withContext(Dispatchers.IO) {
+                        runCatching {
+                            // A theme file is a few hundred bytes; anything big is not one and is rejected.
+                            context.contentResolver.openInputStream(uri)?.use { input ->
+                                val bytes = input.readBytes()
+                                if (bytes.size <= 64 * 1024) bytes.toString(Charsets.UTF_8) else null
+                            }
+                        }.getOrNull()
+                    }
+                    val theme = text?.let { themeFromFileJson(it, "saved-" + UUID.randomUUID()) }
+                    if (theme != null) app.prefs.saveTheme(theme)
+                    Toast.makeText(
+                        context,
+                        if (theme != null) R.string.theme_import_done else R.string.theme_import_failed,
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
             ThemesScreen(
-                applied = applied,
-                onApply = { scope.launch { app.prefs.applyTheme(it) } },
+                applied = applied ?: savedThemes.firstOrNull { it.look.sameLook(liveLook) }?.look,
+                saved = savedThemes,
+                onApply = { scope.launch { app.prefs.applyTheme(it); clearIconCache() } },
+                onSaveCurrent = { name ->
+                    scope.launch {
+                        app.prefs.saveTheme(ThemeDef(name, liveLook.copy(id = "saved-" + UUID.randomUUID())))
+                    }
+                },
+                onRename = { t, name -> scope.launch { app.prefs.renameTheme(t.id, name) } },
+                onDelete = { t -> scope.launch { app.prefs.deleteTheme(t.id) } },
+                onExport = { t ->
+                    exporting = t
+                    themeExport.launch(t.name.replace(Regex("[^\\p{L}\\p{N}]+"), "-") + ".orbittheme.json")
+                },
+                onImport = { themeImport.launch(arrayOf("*/*")) },
+                onEdit = { navController.navigate("themes/edit") },
                 onBack = { navController.popBackStack() },
             )
         }

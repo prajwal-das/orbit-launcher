@@ -21,6 +21,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.curiouspace.orbit_launcher.data.AppFont
+import com.curiouspace.orbit_launcher.data.DarkMode
 import com.curiouspace.orbit_launcher.data.IconShape
 import com.curiouspace.orbit_launcher.media.NowPlayingListenerService
 import com.curiouspace.orbit_launcher.service.StatusBarFader
@@ -164,7 +165,9 @@ class MainActivity : ComponentActivity() {
                 )
             }
 
-            OrbitTheme(font = font, fontFile = fontFile) {
+            val accent by app.prefs.accentColor.collectAsState(initial = null)
+            val darkMode by app.prefs.darkMode.collectAsState(initial = DarkMode.SYSTEM)
+            OrbitTheme(font = font, fontFile = fontFile, accent = accent, darkMode = darkMode) {
                 CompositionLocalProvider(LocalIconConfig provides iconConfig) {
                     OrbitNavHost(
                         app = app,

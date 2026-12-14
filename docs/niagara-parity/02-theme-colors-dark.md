@@ -21,3 +21,6 @@ Accent change recolours Settings, scrub bubble, themed icons immediately; DARK f
 
 ## Risks
 Contrast: reuse `ContentColor.kt` luminance logic. Touches `Theme.kt` which every screen uses — recomposition: pass colours through the existing single collection in `OrbitNavHost`.
+
+## Status
+Done, uncommitted. Keys `accent_color` (Int, absent = system) and `dark_mode` (SYSTEM/LIGHT/DARK, global). `ui/theme/AccentPalette.kt` builds primary/container roles from the seed (hue + bounded saturation at fixed tones, moving the primary until text on it reaches 4.5:1; `AccentPaletteTest`). `OrbitTheme` applies it, so themed icons, badges and settings recolour through the existing colour scheme. Accent is a per-theme field (`ThemePreset.accent`, saved/exported in `ThemeDef`); dark mode is not. UI lives in the editor's Colours tab (System, 9 standard swatches, Custom via `ColorPickerDialog`, dark-mode chips). Not exercised by hand on the emulator (launch + tests + lint only); "Wallpaper and System" swatch row not built; the Dark Theme sub-choices in Niagara still unverified.
