@@ -1,0 +1,33 @@
+# 01 — Theme editor, My Themes, import/export
+
+**Niagara tier:** 3 ready-made themes Free, "over 18" Pro; editing a theme's icons/fonts/clock is Pro; community themes Pro.
+**Status:** presets screen built (7 fixed presets, `ThemePreset.kt`, `ThemesScreen.kt`), uncommitted.
+
+## Niagara behaviour
+- **Observed:** Settings → Themes is a hub: *Create Theme* ("from scratch"), *Edit Current Theme*, *My Themes* ("custom creations and imported themes"), *Ready-Made Themes*, *Community Themes*. Ready-made = swipeable carousel of live previews + "Apply theme". Editor = live phone preview with 5 bottom tabs: App icons, Clock style, Font, Theme colour, Global settings, and a ✓ to save.
+- Font tab: built-in fonts + "See All", Add Font (custom file), Font Size, Text colour.
+- Global settings are **not per theme**: Dark theme, Hide status bar, Hide wave alphabet, Hide favorite labels, Dim wallpaper.
+- **Inferred (site):** community themes are `.nlt` files shared on Discord, opened with the launcher.
+- **To verify:** the Create Theme flow, My Themes list actions (rename/delete/share), whether a theme carries a wallpaper.
+
+## Orbit today
+Presets write existing keys via `Prefs.applyTheme`. Fonts, shape, text colour, shadow, dim, scrub style all exist as individual settings.
+
+## Scope
+1. Theme model v2: `ThemeDef(id, name, fields…)` persisted as JSON in ONE new DataStore key (`saved_themes`); built-in presets stay in code. New fields come from docs 02–04 later (design the JSON with optional fields + defaults so old files still load).
+2. Hub screen: Edit Current Theme, My Themes, Ready-Made (existing carousel). **No** Community entry (no network) — replace with "Import theme file".
+3. Editor screen: live preview card (reuse `ThemePreviewCard`) + tabs Icons / Font / Colours / More, each reusing existing setting rows; "Save as theme" names and stores the current look.
+4. My Themes: list, apply, rename, delete, export, import (SAF file picker; `.orbittheme` JSON, version field, ignore unknown keys, never store file paths for custom fonts — embed nothing, fall back to default).
+5. Distinguish per-theme fields (font, icon shape/tint, text colour, shadow, accent) from global settings (status bar, dim, labels).
+
+## Privacy / permissions
+None new. Import/export via the system file picker only.
+
+## Files
+`data/ThemePreset.kt` (→ `ThemeDef`), `data/Prefs.kt` (key + flow + setters), `ui/settings/Themes*.kt`, `OrbitNavHost.kt` routes `themes`, `themes/edit`, `themes/mine`.
+
+## Acceptance
+Save → relaunch → still in My Themes; apply restores every field; importing a file with unknown fields loads; malformed file shows an error and changes nothing. Unit tests for JSON round-trip + forward-compat (`ThemeDefTest`).
+
+## Risks
+Normal string names are fine again (00-A fixed). Custom-font path is device-specific: exclude from export.
