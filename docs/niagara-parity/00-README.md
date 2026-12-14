@@ -32,6 +32,7 @@ default home app — cancel the default-launcher prompt).
    the theme editor tab and `ThemePreviewCard`. Verify with a non-default theme (Serif + shadow), not
    just Orbit.
 7. Every file starts with `// SPDX-License-Identifier: GPL-3.0-or-later`.
+8. Settings rows follow the Niagara look: give each `SettingsEntry` an `icon` (use `iconTop = true` for tall rows like pickers), keep groups flat under an accent `SectionLabel`, and use `orbitSwitchColors()` for switches.
 
 ## Status and order
 Order = value ÷ effort, respecting dependencies. Effort: S ≈ a session, M ≈ 1–2, L ≈ 3+.

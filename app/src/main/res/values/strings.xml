@@ -70,6 +70,14 @@
 
     <!-- Settings -->
     <string name="settings_title">Orbit settings</string>
+    <string name="settings_summary_appearance">Themes, fonts, icons and colours</string>
+    <string name="settings_summary_home">Clock, widgets, status bar and layout</string>
+    <string name="settings_summary_app_list">Search, A–Z strip and sorting</string>
+    <string name="settings_summary_gestures">Swipes, shortcuts and haptics</string>
+    <string name="settings_summary_notifications">Badges, previews and Now Playing</string>
+    <string name="settings_summary_apps">Favorites, hidden apps and default launcher</string>
+    <string name="settings_summary_backup">Export and import your settings</string>
+    <string name="settings_summary_about">Version and diagnostics</string>
     <string name="settings_section_home">Home screen</string>
     <string name="settings_section_app_list">App list</string>
     <string name="settings_section_gestures">Gestures</string>

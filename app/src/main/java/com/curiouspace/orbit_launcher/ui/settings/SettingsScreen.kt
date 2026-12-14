@@ -21,6 +21,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.automirrored.outlined.ViewList
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -395,32 +404,32 @@ fun SettingsScreen(
     // typing at the search box — and a row written twice is a row that drifts.
     val entries = listOf(
         // ---- Appearance ----
-        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_themes), "theme look style preset") {
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_themes), "theme look style preset", icon = Icons.Outlined.Palette) {
             BackupRow(
                 label = stringResource(R.string.settings_themes),
                 detail = stringResource(R.string.settings_themes_detail),
                 onClick = onOpenThemes,
             )
         },
-        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_clock_style), "clock date battery time hour") {
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_clock_style), "clock date battery time hour", icon = Icons.Outlined.Schedule, iconTop = true) {
             ClockSettings()
         },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_preview)) {
             RowPreview(previewApp, iconSizeDp, labelSizeSp, font, fontFile, itemSpacingDp)
         },
-        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icon_pack), "icons themed pack") {
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icon_pack), "icons themed pack", icon = Icons.Outlined.Category) {
             IconPackRow(
                 iconPacks, iconPackPackage, showAppIcons, showFavoriteIcons, themedIcons,
                 onSetIconPack, onSetShowAppIcons, onSetShowFavoriteIcons, onSetThemedIcons,
             )
         },
-        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icons_favorites), "icons") {
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icons_favorites), "icons", icon = Icons.Outlined.StarOutline) {
             SwitchRow(stringResource(R.string.settings_icons_favorites), showFavoriteIcons, onSetShowFavoriteIcons)
         },
-        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icons_app_list), "icons") {
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icons_app_list), "icons", icon = Icons.Outlined.Apps) {
             SwitchRow(stringResource(R.string.settings_icons_app_list), showAppIcons, onSetShowAppIcons)
         },
-        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icon_size), "size") {
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icon_size), "size", icon = Icons.Outlined.PhotoSizeSelectLarge) {
             SliderRow(
                 label = stringResource(R.string.settings_icon_size),
                 // Down to where an icon is still a recognisable shape. A list of names wants
@@ -430,7 +439,7 @@ fun SettingsScreen(
                 onValueChange = { onSetIconSize(it.toInt()) },
             )
         },
-        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_text_size), "font label size") {
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_text_size), "font label size", icon = Icons.Outlined.FormatSize) {
             SliderRow(
                 label = stringResource(R.string.settings_text_size),
                 value = labelSizeSp.toFloat(), range = 10f..28f,
@@ -438,7 +447,7 @@ fun SettingsScreen(
                 onValueChange = { onSetLabelSize(it.toInt()) },
             )
         },
-        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_favorite_spacing), "gap spacing") {
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_favorite_spacing), "gap spacing", icon = Icons.Outlined.UnfoldMore) {
             SliderRow(
                 label = stringResource(R.string.settings_favorite_spacing),
                 value = itemSpacingDp.toFloat(), range = 0f..40f,
@@ -446,38 +455,38 @@ fun SettingsScreen(
                 onValueChange = { onSetItemSpacing(it.toInt()) },
             )
         },
-        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_font), "typeface") {
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_font), "typeface", icon = Icons.Outlined.FontDownload) {
             FontRow(font, fontFile, onSetFont, onPickFontFile)
         },
-        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_text_color), "colour") {
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_text_color), "colour", icon = Icons.Outlined.FormatColorText) {
             TextColorRow(textColorMode, textColorCustom, onSetTextColorMode, onSetTextColorCustom)
         },
-        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.icon_shape), "shape") {
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.icon_shape), "shape", icon = Icons.Outlined.Interests) {
             IconShapeRow(iconShape, onSetIconShape)
         },
-        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_alignment_favorites), "align left right center") {
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_alignment_favorites), "align left right center", icon = Icons.Outlined.FormatAlignLeft) {
             AlignmentRow(stringResource(R.string.settings_alignment_favorites), alignment, onSetAlignment)
         },
-        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_alignment_applist), "align left right center") {
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_alignment_applist), "align left right center", icon = Icons.Outlined.FormatAlignLeft) {
             AlignmentRow(stringResource(R.string.settings_alignment_applist), appListAlignment, onSetAppListAlignment)
         },
-        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icon_side), "left right") {
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_icon_side), "left right", icon = Icons.Outlined.SwapHoriz) {
             IconSideRow(iconSide, onSetIconSide)
         },
-        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_show_names), "labels") {
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_show_names), "labels", icon = Icons.Outlined.Label) {
             SwitchRow(stringResource(R.string.settings_show_names), showFavoriteLabels, onSetShowFavoriteLabels)
         },
         SettingsEntry(
             SettingsSection.APPEARANCE, stringResource(R.string.settings_dim_color), "colour wallpaper",
             // Only worth offering once something is actually dimmed.
-            visible = dimHomeAlpha > 0f || dimWallpaperAlpha > 0f,
+            visible = dimHomeAlpha > 0f || dimWallpaperAlpha > 0f, icon = Icons.Outlined.InvertColors,
         ) { DimColorRow(dimColor, onSetDimColor) },
 
         // Android keeps the per-app language itself from 13 on (#215); there is nothing to
         // offer before that.
         SettingsEntry(
             SettingsSection.APPEARANCE, stringResource(R.string.settings_language), "language locale translation",
-            visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
+            visible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU, icon = Icons.Outlined.Language,
         ) {
             BackupRow(
                 label = stringResource(R.string.settings_language),
@@ -492,34 +501,34 @@ fun SettingsScreen(
             )
         },
         // ---- Home screen ----
-        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_favorites_source), "frequent most used manual") {
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_favorites_source), "frequent most used manual", icon = Icons.Outlined.Star) {
             FavoritesSourceRow(favoritesSource, frequentCount, onSetFavoritesSource, onSetFrequentCount)
         },
-        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_close_folder), "folder") {
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_close_folder), "folder", icon = Icons.Outlined.FolderOpen) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_close_folder),
                 detail = stringResource(R.string.settings_close_folder_detail),
                 checked = closeFolderOnLaunch, onCheckedChange = onSetCloseFolderOnLaunch,
             )
         },
-        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_one_folder_open), "folder close others") {
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_one_folder_open), "folder close others", icon = Icons.Outlined.Folder) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_one_folder_open),
                 detail = stringResource(R.string.settings_one_folder_open_detail),
                 checked = oneFolderOpen, onCheckedChange = onSetOneFolderOpen,
             )
         },
-        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_widgets_stacked), "widgets stack below carousel") {
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_widgets_stacked), "widgets stack below carousel", icon = Icons.Outlined.Widgets) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_widgets_stacked),
                 detail = stringResource(R.string.settings_widgets_stacked_detail),
                 checked = widgetsStacked, onCheckedChange = onSetWidgetsStacked,
             )
         },
-        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_hide_status_bar), "status bar") {
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_hide_status_bar), "status bar", icon = Icons.Outlined.FullscreenExit) {
             SwitchRow(stringResource(R.string.settings_hide_status_bar), hideStatusBar, onSetHideStatusBar)
         },
-        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_hide_nav_bar), "navigation gesture bar handle bottom") {
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_hide_nav_bar), "navigation gesture bar handle bottom", icon = Icons.Outlined.FullscreenExit) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_hide_nav_bar),
                 detail = stringResource(R.string.settings_hide_nav_bar_detail),
@@ -528,7 +537,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.HOME, stringResource(R.string.settings_status_bar_timeout), "status bar peek",
-            visible = hideStatusBar,
+            visible = hideStatusBar, icon = Icons.Outlined.Timer,
         ) {
             SliderRow(
                 label = stringResource(R.string.settings_status_bar_timeout),
@@ -537,7 +546,7 @@ fun SettingsScreen(
                 onValueChange = { onSetStatusBarPeekSeconds(it.roundToInt()) },
             )
         },
-        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_dim_home), "dim wallpaper") {
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_dim_home), "dim wallpaper", icon = Icons.Outlined.Contrast) {
             SliderRow(
                 label = stringResource(R.string.settings_dim_home),
                 value = dimHomeAlpha, range = 0f..0.85f,
@@ -552,7 +561,7 @@ fun SettingsScreen(
                 step = 0.01f,
             )
         },
-        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_allow_rotation), "landscape rotate") {
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_allow_rotation), "landscape rotate", icon = Icons.Outlined.ScreenRotation) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_allow_rotation),
                 detail = stringResource(R.string.settings_allow_rotation_detail),
@@ -561,10 +570,10 @@ fun SettingsScreen(
         },
 
         // ---- App list ----
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_search_extras), "search contacts calculator settings") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_search_extras), "search contacts calculator settings", icon = Icons.Outlined.ManageSearch, iconTop = true) {
             SearchExtrasSettings()
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_search_bar), "search") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_search_bar), "search", icon = Icons.Outlined.Search) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_search_bar),
                 detail = stringResource(R.string.settings_search_bar_detail),
@@ -573,7 +582,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_auto_keyboard), "keyboard search",
-            visible = appListSearch,
+            visible = appListSearch, icon = Icons.Outlined.Keyboard,
         ) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_auto_keyboard),
@@ -583,13 +592,13 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_search_bar_bottom), "search position",
-            visible = appListSearch,
+            visible = appListSearch, icon = Icons.Outlined.VerticalAlignBottom,
         ) {
             SwitchRow(stringResource(R.string.settings_search_bar_bottom), appListSearchBottom, onSetAppListSearchBottom)
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_search_hidden), "search hidden",
-            visible = appListSearch,
+            visible = appListSearch, icon = Icons.Outlined.VisibilityOff,
         ) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_search_hidden),
@@ -597,42 +606,42 @@ fun SettingsScreen(
                 checked = appListSearchHidden, onCheckedChange = onSetAppListSearchHidden,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_list_headers), "letters headings") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_list_headers), "letters headings", icon = Icons.Outlined.Title) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_list_headers),
                 detail = stringResource(R.string.settings_list_headers_detail),
                 checked = showListHeaders, onCheckedChange = onSetShowListHeaders,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_settings_row), "settings shortcut row") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_settings_row), "settings shortcut row", icon = Icons.Outlined.Settings) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_settings_row),
                 detail = stringResource(R.string.settings_settings_row_detail),
                 checked = showSettingsRow, onCheckedChange = onSetShowSettingsRow,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_sort_by_usage), "frequent order") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_sort_by_usage), "frequent order", icon = Icons.Outlined.TrendingUp) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_sort_by_usage),
                 detail = stringResource(R.string.settings_sort_by_usage_detail),
                 checked = sortByUsage, onCheckedChange = onSetSortByUsage,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_sort_by_color), "colour color icon rainbow gradient order") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_sort_by_color), "colour color icon rainbow gradient order", icon = Icons.Outlined.ColorLens) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_sort_by_color),
                 detail = stringResource(R.string.settings_sort_by_color_detail),
                 checked = sortByIconColor, onCheckedChange = onSetSortByIconColor,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_az_clear_widgets), "alphabet strip a-z widget overlap range") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_az_clear_widgets), "alphabet strip a-z widget overlap range", icon = Icons.Outlined.Widgets) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_az_clear_widgets),
                 detail = stringResource(R.string.settings_az_clear_widgets_detail),
                 checked = azClearOfWidgets, onCheckedChange = onSetAzClearOfWidgets,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_az_visibility), "alphabet strip a-z") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_az_visibility), "alphabet strip a-z", icon = Icons.Outlined.Visibility) {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Text(stringResource(R.string.settings_az_visibility), style = MaterialTheme.typography.bodyMedium)
                 FlowRow(
@@ -648,25 +657,25 @@ fun SettingsScreen(
                 }
             }
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_show_alphabet), "letters a-z strip") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_show_alphabet), "letters a-z strip", icon = Icons.Outlined.SortByAlpha) {
             SwitchRow(stringResource(R.string.settings_show_alphabet), showAlphabet, onSetShowAlphabet)
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_edge_side), "a-z strip left right") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_edge_side), "a-z strip left right", icon = Icons.Outlined.SwapHoriz) {
             EdgeSideRow(edgeSide) { edgePreviewTick++; onSetEdgeSide(it) }
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_scrub_style), "a-z strip animation ripple wave bell") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_scrub_style), "a-z strip animation ripple wave bell", icon = Icons.Outlined.Waves) {
             ScrubStyleRow(scrubStyle, onSetScrubStyle)
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_scrub_bubble), "a-z strip letter bubble shape circle square hide") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_scrub_bubble), "a-z strip letter bubble shape circle square hide", icon = Icons.Outlined.ChatBubbleOutline) {
             ScrubBubbleShapeRow(scrubBubbleShape, onSetScrubBubbleShape)
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_scrub_reach), "a-z strip wave width reach bubble position narrow") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_scrub_reach), "a-z strip wave width reach bubble position narrow", icon = Icons.Outlined.OpenInFull) {
             ScrubReachRow(scrubReachPercent, scrubBubbleShape, edgeSide, onSetScrubReachPercent)
         },
         // The simulation's tunables only mean anything for the ripple style.
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_ripple_speed), "a-z strip ripple wave speed",
-            visible = scrubStyle == ScrubStyle.RIPPLE,
+            visible = scrubStyle == ScrubStyle.RIPPLE, icon = Icons.Outlined.Speed,
         ) {
             SliderRow(
                 label = stringResource(R.string.settings_ripple_speed),
@@ -677,7 +686,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_ripple_damping), "a-z strip ripple wave damping decay",
-            visible = scrubStyle == ScrubStyle.RIPPLE,
+            visible = scrubStyle == ScrubStyle.RIPPLE, icon = Icons.Outlined.Waves,
         ) {
             SliderRow(
                 label = stringResource(R.string.settings_ripple_damping),
@@ -689,7 +698,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_ripple_stiffness), "a-z strip ripple wave stiffness follow spring",
-            visible = scrubStyle == ScrubStyle.RIPPLE,
+            visible = scrubStyle == ScrubStyle.RIPPLE, icon = Icons.Outlined.Waves,
         ) {
             SliderRow(
                 label = stringResource(R.string.settings_ripple_stiffness),
@@ -701,14 +710,14 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_ripple_reset), "a-z strip ripple defaults",
-            visible = scrubStyle == ScrubStyle.RIPPLE && rippleParams != RippleParams(),
+            visible = scrubStyle == ScrubStyle.RIPPLE && rippleParams != RippleParams(), icon = Icons.Outlined.RestartAlt,
         ) {
             TextButton(
                 onClick = { onSetRippleParams(RippleParams()) },
                 modifier = Modifier.padding(horizontal = 8.dp),
             ) { Text(stringResource(R.string.settings_ripple_reset)) }
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_web_search), "search web browser") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_web_search), "search web browser", icon = Icons.Outlined.Public) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_web_search),
                 detail = stringResource(R.string.settings_web_search_detail),
@@ -717,7 +726,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_swipe_up_search), "swipe up search keyboard",
-            visible = swipeUpOpensList,
+            visible = swipeUpOpensList, icon = Icons.Outlined.Search,
         ) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_swipe_up_search),
@@ -725,21 +734,21 @@ fun SettingsScreen(
                 checked = swipeUpOpensSearch, onCheckedChange = onSetSwipeUpOpensSearch,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_stay_private_unlock), "private space unlock stay list") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_stay_private_unlock), "private space unlock stay list", icon = Icons.Outlined.LockOpen) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_stay_private_unlock),
                 detail = stringResource(R.string.settings_stay_private_unlock_detail),
                 checked = stayAfterPrivateUnlock, onCheckedChange = onSetStayAfterPrivateUnlock,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_private_space_section), "private space profile section") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_private_space_section), "private space profile section", icon = Icons.Outlined.Lock) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_private_space_section),
                 detail = stringResource(R.string.settings_private_space_section_detail),
                 checked = privateSpaceSection, onCheckedChange = onSetPrivateSpaceSection,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_folders_in_list), "folders groups") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_folders_in_list), "folders groups", icon = Icons.Outlined.Folder) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_folders_in_list),
                 detail = stringResource(R.string.settings_folders_in_list_detail),
@@ -748,7 +757,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_folders_at_top),
-            "folders groups top section", visible = foldersInAppList,
+            "folders groups top section", visible = foldersInAppList, icon = Icons.Outlined.Folder,
         ) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_folders_at_top),
@@ -758,7 +767,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_hide_folder_apps),
-            "folders groups hide duplicates", visible = foldersInAppList,
+            "folders groups hide duplicates", visible = foldersInAppList, icon = Icons.Outlined.FolderOff,
         ) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_hide_folder_apps),
@@ -768,7 +777,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_close_list_folders),
-            "folders close collapse automatically", visible = foldersInAppList,
+            "folders close collapse automatically", visible = foldersInAppList, icon = Icons.Outlined.Folder,
         ) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_close_list_folders),
@@ -776,7 +785,7 @@ fun SettingsScreen(
                 checked = closeListFolders, onCheckedChange = onSetCloseListFolders,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_recent_section), "recently installed new apps") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_recent_section), "recently installed new apps", icon = Icons.Outlined.History) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_recent_section),
                 detail = stringResource(R.string.settings_recent_section_detail),
@@ -785,7 +794,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_recent_section_count),
-            "recently installed new apps", visible = recentSection,
+            "recently installed new apps", visible = recentSection, icon = Icons.Outlined.History,
         ) {
             SliderRow(
                 label = stringResource(R.string.settings_recent_section_count),
@@ -795,35 +804,35 @@ fun SettingsScreen(
                 onValueChange = { onSetRecentSectionCount(it.toInt()) },
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_mark_work_apps), "work profile duplicate apps") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_mark_work_apps), "work profile duplicate apps", icon = Icons.Outlined.Work) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_mark_work_apps),
                 detail = stringResource(R.string.settings_mark_work_apps_detail),
                 checked = markWorkApps, onCheckedChange = onSetMarkWorkApps,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_dim_others), "dim fade a-z scrub") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_dim_others), "dim fade a-z scrub", icon = Icons.Outlined.Contrast) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_dim_others),
                 detail = stringResource(R.string.settings_dim_others_detail),
                 checked = dimOthersScrubbing, onCheckedChange = onSetDimOthersScrubbing,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_strip_follows), "a-z strip drag past end follow close") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_strip_follows), "a-z strip drag past end follow close", icon = Icons.Outlined.Gesture) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_strip_follows),
                 detail = stringResource(R.string.settings_strip_follows_detail),
                 checked = stripFollowsPastEnds, onCheckedChange = onSetStripFollowsPastEnds,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_release_to_launch), "a-z strip drag release lift finger open launch app close") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_release_to_launch), "a-z strip drag release lift finger open launch app close", icon = Icons.Outlined.TouchApp) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_release_to_launch),
                 detail = stringResource(R.string.settings_release_to_launch_detail),
                 checked = releaseToLaunch, onCheckedChange = onSetReleaseToLaunch,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_hold_scroll), "a-z hold scroll") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_hold_scroll), "a-z hold scroll", icon = Icons.Outlined.Swipe) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_hold_scroll),
                 detail = stringResource(R.string.settings_hold_scroll_detail),
@@ -832,7 +841,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_hold_scroll_speed), "a-z hold scroll",
-            visible = holdScroll,
+            visible = holdScroll, icon = Icons.Outlined.Speed,
         ) {
             SliderRow(
                 label = stringResource(R.string.settings_hold_scroll_speed),
@@ -842,14 +851,14 @@ fun SettingsScreen(
                 onValueChange = { onSetHoldScrollSpeed(it.toInt()) },
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_edge_band_only), "a-z strip height touch") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_edge_band_only), "a-z strip height touch", icon = Icons.Outlined.Tune) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_edge_band_only),
                 detail = stringResource(R.string.settings_edge_band_only_detail),
                 checked = edgeZoneBandOnly, onCheckedChange = onSetEdgeZoneBandOnly,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_edge_inset_auto), "back gesture edge conflict automatic") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_edge_inset_auto), "back gesture edge conflict automatic", icon = Icons.Outlined.Tune) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_edge_inset_auto),
                 detail = stringResource(R.string.settings_edge_inset_auto_detail),
@@ -858,7 +867,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.APP_LIST, stringResource(R.string.settings_edge_inset), "back gesture edge conflict",
-            visible = !edgeZoneInsetAuto,
+            visible = !edgeZoneInsetAuto, icon = Icons.Outlined.Tune,
         ) {
             SliderRow(
                 label = stringResource(R.string.settings_edge_inset),
@@ -868,7 +877,7 @@ fun SettingsScreen(
                 onValueChange = { onSetEdgeZoneInsetDp(it.toInt()) },
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_edge_zone_width), "a-z strip width") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_edge_zone_width), "a-z strip width", icon = Icons.Outlined.Tune) {
             SliderRow(
                 label = stringResource(R.string.settings_edge_zone_width),
                 value = edgeZoneWidthDp.toFloat(), range = 32f..96f,
@@ -876,14 +885,14 @@ fun SettingsScreen(
                 onValueChange = { edgePreviewTick++; onSetEdgeZoneWidth(it.roundToInt()) },
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_last_letter), "letter lands end z") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_last_letter), "letter lands end z", icon = Icons.Outlined.VerticalAlignBottom) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_last_letter),
                 detail = stringResource(R.string.settings_last_letter_detail),
                 checked = lastLetterToLine, onCheckedChange = onSetLastLetterToLine,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_section_top), "letter lands scroll position") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_section_top), "letter lands scroll position", icon = Icons.Outlined.VerticalAlignTop) {
             SliderRow(
                 label = stringResource(R.string.settings_section_top),
                 value = sectionTopPercent.toFloat(),
@@ -892,13 +901,13 @@ fun SettingsScreen(
                 onValueChange = { sectionPreviewTick++; onSetSectionTopPercent(it.toInt()) },
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_hide_status_bar_applist), "status bar") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_hide_status_bar_applist), "status bar", icon = Icons.Outlined.FullscreenExit) {
             SwitchRow(
                 stringResource(R.string.settings_hide_status_bar_applist),
                 hideStatusBarAppList, onSetHideStatusBarAppList,
             )
         },
-        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_dim_applist), "dim wallpaper") {
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_dim_applist), "dim wallpaper", icon = Icons.Outlined.Contrast) {
             SliderRow(
                 label = stringResource(R.string.settings_dim_applist),
                 value = dimWallpaperAlpha, range = 0f..0.85f,
@@ -914,7 +923,7 @@ fun SettingsScreen(
         },
 
         // ---- Gestures ----
-        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_haptics), "vibrate") {
+        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_haptics), "vibrate", icon = Icons.Outlined.Vibration) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_haptics),
                 detail = stringResource(R.string.settings_haptics_detail),
@@ -923,7 +932,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.GESTURES, stringResource(R.string.settings_haptics_ignore_system),
-            "vibrate haptic touch feedback system", visible = hapticsEnabled,
+            "vibrate haptic touch feedback system", visible = hapticsEnabled, icon = Icons.Outlined.Vibration,
         ) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_haptics_ignore_system),
@@ -931,38 +940,38 @@ fun SettingsScreen(
                 checked = hapticsIgnoreSystem, onCheckedChange = onSetHapticsIgnoreSystem,
             )
         },
-        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_swipe_up), "swipe up app list recents recent apps") {
+        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_swipe_up), "swipe up app list recents recent apps", icon = Icons.Outlined.Swipe) {
             QuickLaunchRow(
                 label = stringResource(R.string.settings_swipe_up),
                 value = swipeUpLabel,
                 onClick = onOpenSwipeUpPicker,
             )
         },
-        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_swipe_shortcuts), "swipe shortcuts") {
+        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_swipe_shortcuts), "swipe shortcuts", icon = Icons.Outlined.Swipe) {
             ShortcutSwipeRow(shortcutSwipe, onSetShortcutSwipe)
         },
-        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_quick_launch_left), "swipe launch") {
+        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_quick_launch_left), "swipe launch", icon = Icons.Outlined.RocketLaunch) {
             QuickLaunchRow(
                 label = stringResource(R.string.settings_quick_launch_left),
                 value = quickLaunchLeftLabel,
                 onClick = { onOpenQuickLaunchPicker(QuickLaunchSlot.LEFT) },
             )
         },
-        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_quick_launch_right), "swipe launch") {
+        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_quick_launch_right), "swipe launch", icon = Icons.Outlined.RocketLaunch) {
             QuickLaunchRow(
                 label = stringResource(R.string.settings_quick_launch_right),
                 value = quickLaunchRightLabel,
                 onClick = { onOpenQuickLaunchPicker(QuickLaunchSlot.RIGHT) },
             )
         },
-        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_corner_button), "button shortcut corner") {
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_corner_button), "button shortcut corner", icon = Icons.Outlined.TouchApp) {
             QuickLaunchRow(
                 label = stringResource(R.string.settings_corner_button),
                 value = cornerButtonLabel,
                 onClick = onOpenCornerPicker,
             )
         },
-        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_double_tap_lock), "lock screen") {
+        SettingsEntry(SettingsSection.GESTURES, stringResource(R.string.settings_double_tap_lock), "lock screen", icon = Icons.Outlined.Lock) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_double_tap_lock),
                 detail = stringResource(R.string.settings_double_tap_lock_detail),
@@ -973,7 +982,7 @@ fun SettingsScreen(
             SettingsSection.GESTURES, stringResource(R.string.settings_lock_needs_accessibility), "lock accessibility",
             // Switching it on does nothing at all without the permission, so the way to grant
             // it belongs right here rather than buried in a toast later.
-            visible = doubleTapToLock && !lockGestureReady,
+            visible = doubleTapToLock && !lockGestureReady, icon = Icons.Outlined.Accessibility,
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
@@ -989,7 +998,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.GESTURES, stringResource(R.string.settings_swipe_down),
-            "swipe down notification shade pull recents recent apps",
+            "swipe down notification shade pull recents recent apps", icon = Icons.Outlined.Swipe,
         ) {
             Column {
                 QuickLaunchRow(
@@ -1014,7 +1023,7 @@ fun SettingsScreen(
         },
 
         // ---- Notifications ----
-        SettingsEntry(SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_badges), "count badge icons") {
+        SettingsEntry(SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_badges), "count badge icons", icon = Icons.Outlined.NotificationsActive) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_notification_badges),
                 detail = stringResource(R.string.settings_notification_badges_detail),
@@ -1023,9 +1032,9 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_badge_color), "count badge dot colour",
-            visible = notificationBadges,
+            visible = notificationBadges, icon = Icons.Outlined.ColorLens,
         ) { BadgeColorRow(notificationBadgeColor, onSetNotificationBadgeColor) },
-        SettingsEntry(SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_previews), "text message preview home") {
+        SettingsEntry(SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_previews), "text message preview home", icon = Icons.Outlined.Message) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_notification_previews),
                 detail = stringResource(R.string.settings_notification_previews_detail),
@@ -1034,7 +1043,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_text_size), "font notification size",
-            visible = notificationPreviews,
+            visible = notificationPreviews, icon = Icons.Outlined.FormatSize,
         ) {
             SliderRow(
                 label = stringResource(R.string.settings_notification_text_size),
@@ -1043,12 +1052,12 @@ fun SettingsScreen(
                 onValueChange = { onSetNotificationTextSp(it.toInt()) },
             )
         },
-        SettingsEntry(SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_now_playing_show), "media music") {
+        SettingsEntry(SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_now_playing_show), "media music", icon = Icons.Outlined.PlayCircleOutline) {
             SwitchRow(stringResource(R.string.settings_now_playing_show), nowPlayingEnabled, onSetNowPlayingEnabled)
         },
         SettingsEntry(
             SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_access_detail), "permission access",
-            visible = nowPlayingEnabled || notificationBadges || notificationPreviews,
+            visible = nowPlayingEnabled || notificationBadges || notificationPreviews, icon = Icons.Outlined.Security,
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
@@ -1077,21 +1086,21 @@ fun SettingsScreen(
         },
 
         // ---- Apps ----
-        SettingsEntry(SettingsSection.APPS, stringResource(R.string.settings_favorites), "manage") {
+        SettingsEntry(SettingsSection.APPS, stringResource(R.string.settings_favorites), "manage", icon = Icons.Outlined.Star) {
             BackupRow(
                 label = stringResource(R.string.settings_favorites),
                 detail = stringResource(R.string.settings_favorites_detail),
                 onClick = onOpenFavorites,
             )
         },
-        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_compact_tap), "tap area accidental launch empty") {
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_compact_tap), "tap area accidental launch empty", icon = Icons.Outlined.TouchApp) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_compact_tap),
                 detail = stringResource(R.string.settings_compact_tap_detail),
                 checked = compactTapArea, onCheckedChange = onSetCompactTapArea,
             )
         },
-        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_text_shadow), "contrast readability wallpaper") {
+        SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_text_shadow), "contrast readability wallpaper", icon = Icons.Outlined.Layers) {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_text_shadow),
                 detail = stringResource(R.string.settings_text_shadow_detail),
@@ -1100,7 +1109,7 @@ fun SettingsScreen(
         },
         SettingsEntry(
             SettingsSection.APPEARANCE, stringResource(R.string.settings_text_shadow_strength),
-            "contrast readability wallpaper", visible = textShadow,
+            "contrast readability wallpaper", visible = textShadow, icon = Icons.Outlined.Layers,
         ) {
             SliderRow(
                 label = stringResource(R.string.settings_text_shadow_strength),
@@ -1110,7 +1119,7 @@ fun SettingsScreen(
                 onValueChange = { onSetTextShadowStrength(it.toInt()) },
             )
         },
-        SettingsEntry(SettingsSection.APPS, stringResource(R.string.settings_default_launcher), "home default launcher set") {
+        SettingsEntry(SettingsSection.APPS, stringResource(R.string.settings_default_launcher), "home default launcher set", icon = Icons.Outlined.Home) {
             BackupRow(
                 label = stringResource(R.string.settings_default_launcher),
                 detail = if (isDefaultLauncher) {
@@ -1124,7 +1133,7 @@ fun SettingsScreen(
         SettingsEntry(
             SettingsSection.APPS, stringResource(R.string.settings_frequent_excluded),
             "most used favorites exclude block",
-            visible = frequentExcludedVisible,
+            visible = frequentExcludedVisible, icon = Icons.Outlined.Block,
         ) {
             BackupRow(
                 label = stringResource(R.string.settings_frequent_excluded),
@@ -1140,7 +1149,7 @@ fun SettingsScreen(
                 onClick = onOpenFrequentExcluded,
             )
         },
-        SettingsEntry(SettingsSection.APPS, stringResource(R.string.settings_hidden_apps), "hide") {
+        SettingsEntry(SettingsSection.APPS, stringResource(R.string.settings_hidden_apps), "hide", icon = Icons.Outlined.VisibilityOff) {
             BackupRow(
                 label = stringResource(R.string.settings_hidden_apps),
                 detail = if (hiddenCount == 0) stringResource(R.string.settings_hidden_none)
@@ -1169,33 +1178,76 @@ fun SettingsScreen(
                 .background(Color(dimColor).copy(alpha = dimPreviewValue * dimPreviewReveal)),
         )
     }
+    val listState = rememberLazyListState()
+    // Niagara's title is large and centred until the list scrolls, then it becomes a pill pinned
+    // at the top. The pill is faded in from how far the big one has gone rather than swapped.
+    val pillAlpha by animateFloatAsState(
+        if (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 140) 1f else 0f,
+        label = "pillAlpha",
+    )
+    val titleText = stringResource(openSection?.labelRes ?: R.string.settings_title)
+    // The settings read larger than the rest of the app, so a row is a thing to hit rather than
+    // a line to read: titles 17sp, their summaries 14sp and muted.
+    val base = MaterialTheme.typography
+    MaterialTheme(
+        typography = base.copy(
+            bodyMedium = base.bodyLarge.copy(fontSize = 17.sp, lineHeight = 23.sp),
+            bodySmall = base.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
+            // The headings take the same typeface as the body, so a theme's font reaches them too.
+            displaySmall = base.displaySmall.copy(fontFamily = base.bodyLarge.fontFamily),
+            titleLarge = base.titleLarge.copy(fontFamily = base.bodyLarge.fontFamily),
+            titleSmall = base.titleSmall.copy(fontFamily = base.bodyLarge.fontFamily),
+        ),
+    ) {
     Scaffold(
         containerColor = surface.copy(alpha = 1f - dimPreviewReveal),
         topBar = {
-            TopAppBar(
-                windowInsets = topBarInsets,
-                title = {
-                    Text(stringResource(openSection?.labelRes ?: R.string.settings_title))
-                },
-                navigationIcon = {
-                    IconButton(onClick = { if (openSection != null) openSection = null else onBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = surface.copy(alpha = 1f - dimPreviewReveal),
-                ),
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(topBarInsets)
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = { if (openSection != null) openSection = null else onBack() }) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                }
+                Surface(
+                    shape = RoundedCornerShape(28.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
+                    modifier = Modifier.weight(1f).graphicsLayer { alpha = pillAlpha },
+                ) {
+                    Text(
+                        titleText,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                    )
+                }
+                // Balances the back button so the pill stays centred.
+                Spacer(Modifier.width(48.dp))
+            }
         },
     ) { padding ->
         LazyColumn(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            state = listState,
+            contentPadding = PaddingValues(start = 0.dp, end = 0.dp, top = 0.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .padding(padding)
                 .background(surface)
                 .fillMaxWidth(),
         ) {
+            item {
+                Text(
+                    titleText,
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = 28.dp, bottom = 28.dp, start = 16.dp, end = 16.dp),
+                )
+            }
             item {
                 OutlinedTextField(
                     value = query,
@@ -1214,7 +1266,13 @@ fun SettingsScreen(
                         }
                     },
                     shape = RoundedCornerShape(28.dp),
-                    modifier = Modifier.fillMaxWidth(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedBorderColor = Color.Transparent,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                    ),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 12.dp),
                 )
             }
 
@@ -1222,26 +1280,36 @@ fun SettingsScreen(
                 items(SettingsSection.entries) { section ->
                     Surface(
                         shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { openSection = section }
-                                .padding(horizontal = 16.dp, vertical = 18.dp),
+                                .padding(horizontal = 16.dp, vertical = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
-                                stringResource(section.labelRes),
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.weight(1f),
-                            )
+                            Box(
+                                Modifier.size(44.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f), CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(section.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            }
+                            Spacer(Modifier.width(16.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(section.labelRes), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                                Text(
+                                    stringResource(section.summaryRes),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
+                                )
+                            }
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowForwardIos,
                                 contentDescription = null,
-                                modifier = Modifier.padding(4.dp),
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
+                                modifier = Modifier.padding(4.dp).size(18.dp),
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
                             )
                         }
                     }
@@ -1251,10 +1319,7 @@ fun SettingsScreen(
             entriesToShow.forEach { (section, rows) ->
                 item {
                     Section(stringResource(section.labelRes)) {
-                        rows.forEachIndexed { index, entry ->
-                            if (index > 0) RowDivider()
-                            entry.content()
-                        }
+                        rows.forEach { entry -> IconRow(entry.icon ?: section.icon, entry.iconTop) { entry.content() } }
                     }
                 }
             }
@@ -1316,6 +1381,7 @@ fun SettingsScreen(
             }
         }
     }
+    }
         if (sectionPreviewAlpha > 0f) {
             // Where the top of a scrubbed letter's section comes to rest, drawn across the
             // screen it is measured against.
@@ -1360,30 +1426,53 @@ fun SettingsScreen(
     }
 }
 
+/**
+ * A group of rows under an accent-coloured label, with no card behind them: Niagara's settings
+ * sit straight on the background and are separated by space, not by boxes and rules.
+ */
 @Composable
 private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column {
+    Column(Modifier.fillMaxWidth()) {
         SectionLabel(title)
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(content = content)
-        }
+        Column(content = content)
+    }
+}
+
+/** The leading-icon column every row shares, so the titles line up whatever the row holds. */
+@Composable
+private fun IconRow(icon: ImageVector, top: Boolean = false, content: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = if (top) Alignment.Top else Alignment.CenterVertically) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+            modifier = Modifier.padding(start = 24.dp, top = if (top) 14.dp else 0.dp).size(24.dp),
+        )
+        Box(Modifier.weight(1f)) { content() }
     }
 }
 
 @Composable
 private fun SectionLabel(text: String) {
     Text(
-        text.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier.padding(start = 24.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
     )
 }
+
+/** Pill switches that read as off at a glance: a dark thumb in a pale track, as Niagara draws them. */
+@Composable
+internal fun orbitSwitchColors() = SwitchDefaults.colors(
+    checkedTrackColor = MaterialTheme.colorScheme.primary,
+    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+    checkedBorderColor = Color.Transparent,
+    uncheckedTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.32f),
+    uncheckedThumbColor = MaterialTheme.colorScheme.surface,
+    uncheckedBorderColor = Color.Transparent,
+)
 
 @Composable
 private fun RowDivider() {
@@ -1406,7 +1495,7 @@ internal fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolea
         Switch(
             checked = checked,
             onCheckedChange = null,
-            colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
+            colors = orbitSwitchColors(),
         )
     }
 }
@@ -1437,7 +1526,7 @@ private fun SwitchRowWithDetail(
         Switch(
             checked = checked,
             onCheckedChange = null,
-            colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
+            colors = orbitSwitchColors(),
         )
     }
 }
@@ -1719,15 +1808,19 @@ private fun TextColorRow(
  * settings used to be spread through Behavior while the search options sat nowhere near the
  * list they search, which meant knowing the implementation to find anything.
  */
-private enum class SettingsSection(@StringRes val labelRes: Int) {
-    APPEARANCE(R.string.settings_section_appearance),
-    HOME(R.string.settings_section_home),
-    APP_LIST(R.string.settings_section_app_list),
-    GESTURES(R.string.settings_section_gestures),
-    NOTIFICATIONS(R.string.settings_section_notifications),
-    APPS(R.string.settings_section_apps),
-    BACKUP(R.string.settings_section_backup),
-    ABOUT(R.string.settings_section_about),
+private enum class SettingsSection(
+    @StringRes val labelRes: Int,
+    @StringRes val summaryRes: Int,
+    val icon: ImageVector,
+) {
+    APPEARANCE(R.string.settings_section_appearance, R.string.settings_summary_appearance, Icons.Outlined.Palette),
+    HOME(R.string.settings_section_home, R.string.settings_summary_home, Icons.Outlined.Home),
+    APP_LIST(R.string.settings_section_app_list, R.string.settings_summary_app_list, Icons.AutoMirrored.Outlined.ViewList),
+    GESTURES(R.string.settings_section_gestures, R.string.settings_summary_gestures, Icons.Outlined.Swipe),
+    NOTIFICATIONS(R.string.settings_section_notifications, R.string.settings_summary_notifications, Icons.Outlined.Notifications),
+    APPS(R.string.settings_section_apps, R.string.settings_summary_apps, Icons.Outlined.Apps),
+    BACKUP(R.string.settings_section_backup, R.string.settings_summary_backup, Icons.Outlined.Backup),
+    ABOUT(R.string.settings_section_about, R.string.settings_summary_about, Icons.Outlined.Info),
 }
 
 /**
@@ -1741,6 +1834,10 @@ private class SettingsEntry(
     val title: String,
     val keywords: String = "",
     val visible: Boolean = true,
+    /** Drawn in the column to the left of the row, as Niagara does; null falls back to the section's. */
+    val icon: ImageVector? = null,
+    /** For a row that is a whole block of controls: the icon sits by its heading, not its middle. */
+    val iconTop: Boolean = false,
     val content: @Composable () -> Unit,
 ) {
     fun matches(query: String): Boolean {
