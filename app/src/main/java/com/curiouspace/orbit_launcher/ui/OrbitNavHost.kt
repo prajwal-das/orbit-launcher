@@ -453,13 +453,14 @@ fun OrbitNavHost(
     // light strip behind it (#232), and its gesture handle already adapts on its own.
     val backStackEntry by navController.currentBackStackEntryAsState()
     val onHome = backStackEntry?.destination?.route == "home"
-    val systemDark = isSystemInDarkTheme()
+    // Follows the launcher's own theme, which a dark-mode override can make differ from the device's.
+    val themeIsLight = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     val barView = LocalView.current
     SideEffect {
         var ctx: Context? = barView.context
         while (ctx is ContextWrapper && ctx !is Activity) ctx = ctx.baseContext
         val window = (ctx as? Activity)?.window ?: return@SideEffect
-        val darkIcons = if (onHome) contentColor.luminance() < 0.5f else !systemDark
+        val darkIcons = if (onHome) contentColor.luminance() < 0.5f else themeIsLight
         WindowCompat.getInsetsController(window, barView).isAppearanceLightStatusBars = darkIcons
     }
 

@@ -39,6 +39,7 @@ import com.curiouspace.orbit_launcher.data.ThemeDef
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -111,11 +112,10 @@ fun ThemesScreen(
     val isApplied = applied?.id == current.id
     var dialog by remember { mutableStateOf<NameDialog?>(null) }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface),
-    ) {
+    // A Surface rather than a bare background: only a Surface sets the content colour, and
+    // without it text stays the library's default black, unreadable on a dark theme.
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface) {
+    Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -179,6 +179,8 @@ fun ThemesScreen(
                 }
             }
         }
+    }
+
     }
 
     dialog?.let { d ->
