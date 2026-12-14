@@ -82,6 +82,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableFloatStateOf
@@ -349,7 +350,10 @@ fun AppListScreen(
     // The touch zone is there with the letters hidden, so what has to be cleared is its
     // width, never mind whether anything is drawn in it.
     val stripInset = maxOf(STRIP_INSET, edgeZoneWidthDp.dp)
-    val displayModel = remember(model, searchModel, query, searchEnabled, searchNicknames) {
+    // Among apps that match a search equally well, the ones opened most come first.
+    val launchCounts by (LocalContext.current.applicationContext as com.curiouspace.orbit_launcher.OrbitApp)
+        .prefs.launchCounts.collectAsState(initial = emptyMap())
+    val displayModel = remember(model, searchModel, query, searchEnabled, searchNicknames, launchCounts) {
         if (!searching) {
             model
         } else {
@@ -366,7 +370,9 @@ fun AppListScreen(
                 }
                 .rankedBy {
                     val byNickname = searchNicknames[it.key]?.let { nick -> searchRank(nick, "", term) } ?: 4
-                    minOf(searchRank(displayName(it), it.componentName.packageName, term), byNickname)
+                    val band = minOf(searchRank(displayName(it), it.componentName.packageName, term), byNickname)
+                    // Band first, always; use only orders within one.
+                    band * 1_000_000 - (launchCounts[it.key] ?: 0).coerceIn(0, 999_999)
                 }
         }
     }
@@ -1347,6 +1353,10 @@ fun AppListScreen(
                 }
             }
 
+            if (searching) {
+                item(key = "calc") { CalculatorResult(query.trim(), contentColor, labelSizeSp) }
+            }
+
             itemsIndexed(
                 items = displayModel.rows,
                 // The section is part of the key because the same app legitimately appears
@@ -1433,6 +1443,10 @@ fun AppListScreen(
                     ) }
                 }
                 }
+            }
+
+            if (searching) {
+                item(key = "extras") { SearchExtras(query.trim(), contentColor, labelSizeSp) }
             }
 
             // Settings shortcut, pinned after Z. Optional: it is the one row in a list of

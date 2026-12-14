@@ -10,6 +10,7 @@ import com.curiouspace.orbit_launcher.data.DarkMode
 import com.curiouspace.orbit_launcher.data.AzStripVisibility
 import com.curiouspace.orbit_launcher.data.EdgeSide
 import com.curiouspace.orbit_launcher.data.ScrubStyle
+import com.curiouspace.orbit_launcher.data.SystemSetting
 import com.curiouspace.orbit_launcher.data.ScrubBubbleShape
 import com.curiouspace.orbit_launcher.data.FavoritesSource
 import com.curiouspace.orbit_launcher.data.ShortcutSwipe
@@ -128,4 +129,26 @@ fun ClockHourFormat.labelRes(): Int = when (this) {
     ClockHourFormat.SYSTEM -> R.string.clock_hours_system
     ClockHourFormat.H12 -> R.string.clock_hours_12
     ClockHourFormat.H24 -> R.string.clock_hours_24
+}
+
+@StringRes
+fun SystemSetting.labelRes(): Int = when (this) {
+    SystemSetting.WIFI -> R.string.sysset_wifi
+    SystemSetting.BLUETOOTH -> R.string.sysset_bluetooth
+    SystemSetting.DISPLAY -> R.string.sysset_display
+    SystemSetting.SOUND -> R.string.sysset_sound
+    SystemSetting.BATTERY -> R.string.sysset_battery
+    SystemSetting.LOCATION -> R.string.sysset_location
+    SystemSetting.STORAGE -> R.string.sysset_storage
+    SystemSetting.APPS -> R.string.sysset_apps
+    SystemSetting.NOTIFICATIONS -> R.string.sysset_notifications
+    SystemSetting.DATE -> R.string.sysset_date
+    SystemSetting.LANGUAGE -> R.string.sysset_language
+    SystemSetting.ACCESSIBILITY -> R.string.sysset_accessibility
+    SystemSetting.SECURITY -> R.string.sysset_security
+    SystemSetting.AIRPLANE -> R.string.sysset_airplane
+    SystemSetting.NFC -> R.string.sysset_nfc
+    SystemSetting.WALLPAPER -> R.string.sysset_wallpaper
+    SystemSetting.DEFAULT_APPS -> R.string.sysset_default_apps
+    SystemSetting.ABOUT -> R.string.sysset_about
 }

@@ -16,3 +16,17 @@ App-list search bar (top/bottom), search finds hidden apps option, nicknames, we
 
 ## Privacy
 Contacts never leave the device, never persisted; permission denial must degrade silently. Update the permissions table in ARCHITECTURE.md.
+
+## Status
+**Done.** Device-verified on the emulator: calculator (`2+3*4` → 14, tap copies), system-settings results
+(`wifi` → Wi-Fi, opens the Wi-Fi screen), contacts (permission asked only when the switch is flipped;
+denial leaves it off with a note; granted → live results, tap opens the contact; revoking the permission
+afterwards shows no contacts and no crash). Unit tests: `SearchExtrasTest` (evaluator, ranking, usage tie-break).
+
+Where: `data/SearchExtras.kt` (pure: `evalExpression`, `rankMatches`, `SystemSetting`, `boostByUse`),
+`ui/applist/SearchExtras.kt` (result rows, live contact query), `ui/settings/SearchExtrasSettings.kt`
+(three switches under Settings → App list → Also search). Apps are now ordered by match quality first and
+launch count second. Web search is unchanged (an Intent). Results need the app-list search bar to be on.
+`READ_CONTACTS` is documented in the ARCHITECTURE permissions table.
+
+Not verified: Niagara's own Smart Search sub-screen was not opened, so its exact options are unknown.

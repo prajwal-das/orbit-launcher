@@ -23,6 +23,11 @@
          permission to send it with. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 
+    <!-- Asked for only when "Contacts" is switched on in the app-list search settings, never at
+         install. Names are looked up as you type and neither kept nor sent anywhere: there is
+         no network permission to send them with. Refusing it leaves search as it was. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
     <application
         android:name=".OrbitApp"
         android:allowBackup="true"

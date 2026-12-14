@@ -101,6 +101,7 @@ The app requests **no `INTERNET` permission**. It cannot phone home.
 | `EXPAND_STATUS_BAR` | Needed by the pre-Android-12 reflection fallback for opening the notification shade. | No |
 | `VIBRATE` | The haptic tick as the finger crosses a letter. Respects the system touch-feedback setting, and can be turned off in Settings. | No |
 | Accessibility service | The only sanctioned way to open the notification shade or lock the screen — neither has a public API. The service ignores every event it receives and reads nothing. | Yes — the swipe-down and double-tap-to-lock gestures simply report that they need it |
+| `READ_CONTACTS` | Contact names in app-list search, looked up live as you type through `ContentResolver` and never copied, stored or sent anywhere (there is no network). Asked for only when "Contacts" is switched on in Settings → App list → Also search. | Yes — off by default; refusing or revoking it leaves search as it was |
 | Notification listener | Reads the active media session for the Now Playing card. | Yes — off by default |
 
 `BIND_APPWIDGET` is **not** requested: it is signature-level and is never granted to

@@ -167,6 +167,9 @@ class Prefs(private val context: Context) {
         val FOLDERS = stringPreferencesKey(PREF_FOLDERS)
         val SAVED_THEMES = stringPreferencesKey("saved_themes")
         val ACCENT_COLOR = intPreferencesKey("accent_color")
+        val SEARCH_CONTACTS = booleanPreferencesKey("search_contacts")
+        val SEARCH_SETTINGS = booleanPreferencesKey("search_settings")
+        val SEARCH_CALCULATOR = booleanPreferencesKey("search_calculator")
         val CLOCK_STYLE = stringPreferencesKey("clock_style")
         val CLOCK_SHOW_DATE = booleanPreferencesKey("clock_show_date")
         val CLOCK_SHOW_BATTERY = booleanPreferencesKey("clock_show_battery")
@@ -437,6 +440,11 @@ class Prefs(private val context: Context) {
 
     /** ARGB seed for the launcher's accent; null follows the system palette, as before. */
     val accentColor: Flow<Int?> = data.map { it[Keys.ACCENT_COLOR] }.distinctUntilChanged()
+
+    /** Contacts in app-list search. Off until asked for, because it needs READ_CONTACTS. */
+    val searchContacts: Flow<Boolean> = data.map { it[Keys.SEARCH_CONTACTS] ?: false }.distinctUntilChanged()
+    val searchSettings: Flow<Boolean> = data.map { it[Keys.SEARCH_SETTINGS] ?: true }.distinctUntilChanged()
+    val searchCalculator: Flow<Boolean> = data.map { it[Keys.SEARCH_CALCULATOR] ?: true }.distinctUntilChanged()
 
     /** The home screen's own clock; WIDGET (the default) leaves the home screen as it was. */
     val clockStyle: Flow<ClockStyle> = data.map {
@@ -1431,6 +1439,18 @@ class Prefs(private val context: Context) {
 
     suspend fun setAccentColor(argb: Int?) {
         context.dataStore.edit { if (argb != null) it[Keys.ACCENT_COLOR] = argb else it.remove(Keys.ACCENT_COLOR) }
+    }
+
+    suspend fun setSearchContacts(v: Boolean) {
+        context.dataStore.edit { it[Keys.SEARCH_CONTACTS] = v }
+    }
+
+    suspend fun setSearchSettings(v: Boolean) {
+        context.dataStore.edit { it[Keys.SEARCH_SETTINGS] = v }
+    }
+
+    suspend fun setSearchCalculator(v: Boolean) {
+        context.dataStore.edit { it[Keys.SEARCH_CALCULATOR] = v }
     }
 
     suspend fun setClockStyle(v: ClockStyle) {

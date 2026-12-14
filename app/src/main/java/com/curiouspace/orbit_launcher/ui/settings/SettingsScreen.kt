@@ -561,6 +561,9 @@ fun SettingsScreen(
         },
 
         // ---- App list ----
+        SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_search_extras), "search contacts calculator settings") {
+            SearchExtrasSettings()
+        },
         SettingsEntry(SettingsSection.APP_LIST, stringResource(R.string.settings_search_bar), "search") {
             SwitchRowWithDetail(
                 label = stringResource(R.string.settings_search_bar),
