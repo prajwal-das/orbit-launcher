@@ -9,6 +9,11 @@ Read `docs/ARCHITECTURE.md` before touching gestures, the A-Z scrubber, widgets 
 overlay: much of it looks wrong until you know the constraint behind it, and those constraints are
 documented there. If you change one, update its comment and the doc in the same change.
 
+## Niagara parity work
+
+Feature work follows `docs/niagara-parity/00-README.md` (constraints, order, status table); each
+feature has its own doc there. Read the README and only the doc for the feature you are on.
+
 ## Commands
 
 ```sh
