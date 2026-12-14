@@ -45,7 +45,7 @@ Order = value ÷ effort, respecting dependencies. Effort: S ≈ a session, M ≈
 | 03 | `03-clock-styles.md` | Home clock styles, date, battery | Pro (styles) | **done** (device-verified): 8 styles, date/battery/12-24h, per-theme, replace-with-widget; events variant → 06 | M | 01 |
 | 05 | `05-smart-search.md` | Apps + contacts + settings + web | unverified | **done**: + contacts, system settings, calculator, usage-ranked apps | M | — |
 | 06 | `06-calendar-agenda.md` | Date tap → agenda, event preview | Pro | **done** (device-verified) | M | — |
-| 07 | `07-notifications-reply.md` | Read & reply from home | Free (reply) | badges + previews | M | — |
+| 07 | `07-notifications-reply.md` | Read & reply from home | Free (reply) | **done** (device-verified with a probe app) | M | — |
 | 08 | `08-music-apps-on-connect.md` | Music apps on headphone connect | Pro | none | S–M | — |
 | 09 | `09-usage-breaker.md` | Break reminders for leisure apps | Pro | none | M | — |
 | 15 | `15-widget-stacks.md` | Widget stacks, custom/move widget | Pro (stacks) | mostly covered | S | — |

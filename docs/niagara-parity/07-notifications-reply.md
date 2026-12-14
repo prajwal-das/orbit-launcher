@@ -18,3 +18,18 @@ Notification listener exists (Now Playing); badges (count) and notification *tex
 
 ## Risks
 PendingIntent mutability/flags on Android 12+; listener rebinding; RemoteInput on work-profile notifications — test the profile case.
+
+## Status
+**Done** (device-verified on the API 35 emulator with a probe app posting a `RemoteInput` notification).
+Long-press a home notification line (previews on) → inline reply box in the theme font; the keyboard's
+Send key sends it through the app's own reply action (`RemoteInput.addResultsToIntent` +
+`PendingIntent.send`), and the app received the typed text. Existing tap-to-open and swipe-to-dismiss are
+unchanged. `data/NotificationReply.kt` holds the pure parts (pick the reply action: reply semantic first,
+else first free-form input; collapse to the newest line per conversation; trim the text) with unit tests.
+`ReplyTarget` rides on `NotificationLine` in memory only; ARCHITECTURE.md's permission table says so.
+Setting: Notifications → "Reply from home screen" (default on, shown with previews).
+
+Decisions: there is **no on-screen Send button**. At the right edge it sits under the strip that opens
+the app list (tapping it opened the list), and that strip's width is user-set up to 96dp, so no fixed
+padding is safe; the keyboard's Send key does it. Not tested: a work-profile notification (the listener
+sees them but no work profile was set up), and a real messaging app's reply (only the probe).

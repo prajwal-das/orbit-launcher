@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -1045,6 +1046,10 @@ fun SettingsScreen(
             )
         },
         SettingsEntry(
+            SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_reply), "message answer respond",
+            visible = notificationPreviews, icon = Icons.AutoMirrored.Outlined.Reply,
+        ) { NotificationReplySettings() },
+        SettingsEntry(
             SettingsSection.NOTIFICATIONS, stringResource(R.string.settings_notification_text_size), "font notification size",
             visible = notificationPreviews, icon = Icons.Outlined.FormatSize,
         ) {
@@ -1504,7 +1509,7 @@ internal fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolea
 }
 
 @Composable
-private fun SwitchRowWithDetail(
+internal fun SwitchRowWithDetail(
     label: String,
     detail: String,
     checked: Boolean,

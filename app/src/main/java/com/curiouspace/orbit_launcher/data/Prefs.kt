@@ -272,6 +272,7 @@ class Prefs(private val context: Context) {
         val SHOW_LIST_HEADERS = booleanPreferencesKey("show_list_headers")
         val NOTIFICATION_BADGES = booleanPreferencesKey("notification_badges")
         val NOTIFICATION_PREVIEWS = booleanPreferencesKey("notification_previews")
+        val NOTIFICATION_REPLY = booleanPreferencesKey("notification_reply")
         val NOTIFICATION_TEXT_SP = intPreferencesKey("notification_text_sp")
         val NOTIFICATION_BADGE_COLOR = intPreferencesKey("notification_badge_color")
         val SECTION_TOP_PERCENT = intPreferencesKey("section_top_percent")
@@ -1463,6 +1464,13 @@ class Prefs(private val context: Context) {
 
     suspend fun setSearchCalculator(v: Boolean) {
         context.dataStore.edit { it[Keys.SEARCH_CALCULATOR] = v }
+    }
+
+    /** Reply to a message from the home screen's notification lines. On, but only seen with previews. */
+    val notificationReply: Flow<Boolean> = data.map { it[Keys.NOTIFICATION_REPLY] ?: true }.distinctUntilChanged()
+
+    suspend fun setNotificationReply(v: Boolean) {
+        context.dataStore.edit { it[Keys.NOTIFICATION_REPLY] = v }
     }
 
     suspend fun setCalendarAgenda(v: Boolean) {

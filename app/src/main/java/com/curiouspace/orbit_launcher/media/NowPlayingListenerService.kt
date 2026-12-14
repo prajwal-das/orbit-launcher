@@ -12,6 +12,9 @@ import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import com.curiouspace.orbit_launcher.data.ReplyCandidate
+import com.curiouspace.orbit_launcher.data.chooseReplyAction
+import com.curiouspace.orbit_launcher.data.collapseConversations
 import com.curiouspace.orbit_launcher.widget.ClockWidgetProvider
 
 class NowPlayingListenerService : NotificationListenerService() {
@@ -126,7 +129,9 @@ class NowPlayingListenerService : NotificationListenerService() {
             shown.getOrPut(sbn.packageName) { mutableListOf() }.add(sbn)
         }
         val previews = shown.mapValues { (_, list) ->
-            list.sortedByDescending { it.postTime }.mapNotNull { sbn ->
+            // One line per chat: a second notification of the same conversation would offer a reply
+            // box answering a message that is no longer the latest.
+            collapseConversations(list.sortedByDescending { it.postTime }) { conversationOf(it) }.mapNotNull { sbn ->
                 previewOf(sbn.notification)?.let { text ->
                     NotificationLine(
                         key = sbn.key,
@@ -135,6 +140,7 @@ class NowPlayingListenerService : NotificationListenerService() {
                         autoCancel = sbn.notification.flags and Notification.FLAG_AUTO_CANCEL != 0,
                         conversation = conversationOf(sbn),
                         postTime = sbn.postTime,
+                        reply = replyOf(sbn.notification),
                     )
                 }
             }
@@ -144,6 +150,23 @@ class NowPlayingListenerService : NotificationListenerService() {
         // A widget is drawn only when something asks. The home screen follows the bus on its
         // own; a RemoteViews cannot, so the total changing is what has to ask for it.
         if (counts.values.sum() != before) ClockWidgetProvider.renderAll(this)
+    }
+
+    /** The action that answers a message with typed text, if the app offers one. */
+    private fun replyOf(notification: Notification): ReplyTarget? {
+        val actions = notification.actions ?: return null
+        val index = chooseReplyAction(
+            actions.map { a ->
+                ReplyCandidate(
+                    semantic = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) a.semanticAction else 0,
+                    freeForm = a.remoteInputs?.any { it.allowFreeFormInput } == true,
+                )
+            },
+        ) ?: return null
+        val action = actions[index]
+        val inputs = action.remoteInputs.orEmpty().toList()
+        val input = inputs.firstOrNull { it.allowFreeFormInput } ?: return null
+        return ReplyTarget(action.actionIntent ?: return null, input, inputs)
     }
 
     /** The chat a message belongs to, by the shortcut the app tags it with (Android 10 on). */

@@ -3,7 +3,10 @@ package com.curiouspace.orbit_launcher.media
 
 import android.app.ActivityOptions
 import android.app.PendingIntent
+import android.app.RemoteInput
 import android.content.Context
+import android.content.Intent
+import android.os.Bundle
 import android.os.Build
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +22,12 @@ data class NotificationLine(
     val conversation: String? = null,
     /** When it was posted, to put several apps' lines in one order. */
     val postTime: Long = 0L,
+    /** How to answer it from the home screen, for a messaging notification that allows it. */
+    val reply: ReplyTarget? = null,
 )
+
+/** The action that sends a reply and the text box it fills. Held in memory with the line, never saved. */
+data class ReplyTarget(val action: PendingIntent, val input: RemoteInput, val allInputs: List<RemoteInput>)
 
 /** A conversation's shortcut as the bus keys it, the same for a notification and a pinned chat. */
 fun conversationKey(packageName: String, shortcutId: String) = "$packageName/$shortcutId"
@@ -87,6 +95,18 @@ object NotificationCountBus {
         }.isSuccess
         if (sent && line.autoCancel) runCatching { canceller?.invoke(line.key) }
         return sent
+    }
+
+    /**
+     * Sends [text] through the notification's own reply action, as typing into the shade would.
+     * False if the app has dropped the action since (a PendingIntent is cancelled when it does).
+     */
+    fun reply(context: Context, line: NotificationLine, text: String): Boolean {
+        val target = line.reply ?: return false
+        val results = Bundle().apply { putCharSequence(target.input.resultKey, text) }
+        val fill = Intent()
+        RemoteInput.addResultsToIntent(target.allInputs.toTypedArray(), fill, results)
+        return runCatching { target.action.send(context, 0, fill) }.isSuccess
     }
 
     /** Nothing is known once the service goes, and a stale badge is worse than no badge. */

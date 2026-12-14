@@ -2387,12 +2387,16 @@ private fun NotificationLines(
     onFallback: () -> Unit,
 ) {
     val context = LocalContext.current
+    val replyPrefs = (context.applicationContext as com.curiouspace.orbit_launcher.OrbitApp).prefs
     val sizeSp = LocalIconConfig.current.notificationTextSp
     lines.forEach { line ->
         key(line.key) {
             val offset = remember { Animatable(0f) }
             val scope = rememberCoroutineScope()
             var width by remember { mutableStateOf(1) }
+            val replyEnabled by replyPrefs.notificationReply.collectAsState(initial = true)
+            val canReply = interactive && replyEnabled && line.reply != null
+            var replying by remember { mutableStateOf(false) }
             Text(
                 line.text,
                 color = contentColor.copy(alpha = 0.6f * (1f - (abs(offset.value) / width).coerceIn(0f, 1f))),
@@ -2405,7 +2409,10 @@ private fun NotificationLines(
                     .graphicsLayer { translationX = offset.value }
                     .then(
                         if (!interactive) Modifier else Modifier
-                            .clickable { if (!NotificationCountBus.open(context, line)) onFallback() }
+                            .combinedClickable(
+                                onLongClick = if (canReply) ({ replying = !replying }) else null,
+                                onClick = { if (!NotificationCountBus.open(context, line)) onFallback() },
+                            )
                             .draggable(
                                 orientation = Orientation.Horizontal,
                                 state = rememberDraggableState { delta ->
@@ -2422,6 +2429,9 @@ private fun NotificationLines(
                             )
                     ),
             )
+            if (replying && canReply) {
+                NotificationReplyField(line, contentColor, sizeSp) { replying = false }
+            }
         }
     }
 }
