@@ -21,3 +21,17 @@ Read-only, on demand, not stored; no account access beyond the system provider. 
 
 ## Depends
 Best after 03 (clock block). Can ship earlier as an agenda sheet opened from the date.
+
+## Status
+**Done** (device-verified on the API 35 emulator). `data/CalendarAgenda.kt` (pure grouping, next-event,
+calendar filter; unit-tested in `CalendarAgendaTest`), `data/CalendarRepository.kt` (Instances query,
+on demand, nothing stored; reuses `ClockWidgetAgenda` for the permission check and calendar list),
+`ui/home/AgendaSheet.kt` (bottom sheet, grouped by day, tap event → `ACTION_VIEW`), next-event line and
+date tap in `ClockBlock`, `ui/settings/CalendarSettings.kt` (agenda switch, preview switch, days ahead
+3/7/14/30, per-calendar filter). Both switches request `READ_CALENDAR` on first enable and show off if it
+is later revoked; with it revoked the date opens the calendar app as before. The preview line follows the
+theme font (checked with Serif). Prefs: `calendar_agenda`, `calendar_preview`, `calendar_hidden_ids`,
+`calendar_days` (all new keys, off by default).
+
+Deliberately not here: a separate "events" clock style (the line is an option on every style that shows
+a date area), and the preview is not per-theme (it is permission-bound, not a look).

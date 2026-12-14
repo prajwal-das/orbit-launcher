@@ -414,6 +414,9 @@ fun SettingsScreen(
         SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_clock_style), "clock date battery time hour", icon = Icons.Outlined.Schedule, iconTop = true) {
             ClockSettings()
         },
+        SettingsEntry(SettingsSection.HOME, stringResource(R.string.settings_calendar), "calendar agenda events date schedule", icon = Icons.Outlined.Event, iconTop = true) {
+            CalendarSettings()
+        },
         SettingsEntry(SettingsSection.APPEARANCE, stringResource(R.string.settings_preview)) {
             RowPreview(previewApp, iconSizeDp, labelSizeSp, font, fontFile, itemSpacingDp)
         },

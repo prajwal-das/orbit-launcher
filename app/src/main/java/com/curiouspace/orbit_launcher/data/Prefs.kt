@@ -170,6 +170,10 @@ class Prefs(private val context: Context) {
         val SEARCH_CONTACTS = booleanPreferencesKey("search_contacts")
         val SEARCH_SETTINGS = booleanPreferencesKey("search_settings")
         val SEARCH_CALCULATOR = booleanPreferencesKey("search_calculator")
+        val CALENDAR_AGENDA = booleanPreferencesKey("calendar_agenda")
+        val CALENDAR_PREVIEW = booleanPreferencesKey("calendar_preview")
+        val CALENDAR_HIDDEN = stringSetPreferencesKey("calendar_hidden_ids")
+        val CALENDAR_DAYS = intPreferencesKey("calendar_days")
         val CLOCK_STYLE = stringPreferencesKey("clock_style")
         val CLOCK_SHOW_DATE = booleanPreferencesKey("clock_show_date")
         val CLOCK_SHOW_BATTERY = booleanPreferencesKey("clock_show_battery")
@@ -449,6 +453,14 @@ class Prefs(private val context: Context) {
     /** The home screen's own clock; WIDGET (the default) leaves the home screen as it was. */
     val clockStyle: Flow<ClockStyle> = data.map {
         runCatching { ClockStyle.valueOf(it[Keys.CLOCK_STYLE] ?: ClockStyle.WIDGET.name) }.getOrDefault(ClockStyle.WIDGET)
+    }.distinctUntilChanged()
+    /** Date tap opens the agenda. Off until asked for, because it needs READ_CALENDAR. */
+    val calendarAgenda: Flow<Boolean> = data.map { it[Keys.CALENDAR_AGENDA] ?: false }.distinctUntilChanged()
+    val calendarPreview: Flow<Boolean> = data.map { it[Keys.CALENDAR_PREVIEW] ?: false }.distinctUntilChanged()
+    /** Calendars the user switched off; a new calendar therefore shows by default. */
+    val calendarHidden: Flow<Set<Long>> = data.map { parseCalendarIds(it[Keys.CALENDAR_HIDDEN].orEmpty()) }.distinctUntilChanged()
+    val calendarDays: Flow<Int> = data.map {
+        (it[Keys.CALENDAR_DAYS] ?: AGENDA_DAYS_DEFAULT).takeIf { d -> d in AGENDA_DAY_CHOICES } ?: AGENDA_DAYS_DEFAULT
     }.distinctUntilChanged()
     val clockShowDate: Flow<Boolean> = data.map { it[Keys.CLOCK_SHOW_DATE] ?: true }.distinctUntilChanged()
     val clockShowBattery: Flow<Boolean> = data.map { it[Keys.CLOCK_SHOW_BATTERY] ?: true }.distinctUntilChanged()
@@ -1451,6 +1463,25 @@ class Prefs(private val context: Context) {
 
     suspend fun setSearchCalculator(v: Boolean) {
         context.dataStore.edit { it[Keys.SEARCH_CALCULATOR] = v }
+    }
+
+    suspend fun setCalendarAgenda(v: Boolean) {
+        context.dataStore.edit { it[Keys.CALENDAR_AGENDA] = v }
+    }
+
+    suspend fun setCalendarPreview(v: Boolean) {
+        context.dataStore.edit { it[Keys.CALENDAR_PREVIEW] = v }
+    }
+
+    suspend fun setCalendarHidden(id: Long, hidden: Boolean) {
+        context.dataStore.edit {
+            val now = it[Keys.CALENDAR_HIDDEN].orEmpty()
+            it[Keys.CALENDAR_HIDDEN] = if (hidden) now + id.toString() else now - id.toString()
+        }
+    }
+
+    suspend fun setCalendarDays(v: Int) {
+        context.dataStore.edit { it[Keys.CALENDAR_DAYS] = v }
     }
 
     suspend fun setClockStyle(v: ClockStyle) {

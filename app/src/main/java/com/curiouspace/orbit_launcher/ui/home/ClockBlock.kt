@@ -9,6 +9,7 @@ import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.text.format.DateFormat
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +39,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.curiouspace.orbit_launcher.data.AGENDA_DAYS_DEFAULT
+import com.curiouspace.orbit_launcher.data.AgendaEvent
+import com.curiouspace.orbit_launcher.data.CalendarRepository
+import com.curiouspace.orbit_launcher.data.groupAgenda
+import com.curiouspace.orbit_launcher.data.nextEvent
+import com.curiouspace.orbit_launcher.data.visibleEvents
 import com.curiouspace.orbit_launcher.data.ClockAlign
 import com.curiouspace.orbit_launcher.data.ClockHourFormat
 import com.curiouspace.orbit_launcher.data.ClockStyle
@@ -55,6 +62,12 @@ data class ClockConfig(
     val showDate: Boolean = true,
     val showBattery: Boolean = true,
     val hourFormat: ClockHourFormat = ClockHourFormat.SYSTEM,
+    /** Date tap opens the agenda sheet instead of the calendar app. */
+    val calendarAgenda: Boolean = false,
+    /** One line under the date naming the next event. */
+    val calendarPreview: Boolean = false,
+    val calendarHidden: Set<Long> = emptySet(),
+    val calendarDays: Int = AGENDA_DAYS_DEFAULT,
 )
 
 /**
@@ -97,6 +110,33 @@ fun ClockBlock(
         ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         now = LocalDateTime.now()
         onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
+
+    // Read only while something on screen uses it, and re-read each minute so "next" moves on when
+    // an event ends. Never stored: the provider is asked again every time.
+    val wantsEvents = interactive && (config.calendarAgenda || config.calendarPreview) &&
+        CalendarRepository.hasPermission(context)
+    var events by remember { mutableStateOf<List<AgendaEvent>>(emptyList()) }
+    val minuteKey = now.withSecond(0).withNano(0)
+    androidx.compose.runtime.LaunchedEffect(wantsEvents, config.calendarDays, minuteKey) {
+        events = if (wantsEvents) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                CalendarRepository.upcoming(context, config.calendarDays)
+            }
+        } else {
+            emptyList()
+        }
+    }
+    val shown = remember(events, config.calendarHidden) { visibleEvents(events, config.calendarHidden) }
+    val zone = java.time.ZoneId.systemDefault()
+    val next = if (config.calendarPreview && wantsEvents) nextEvent(shown, System.currentTimeMillis(), zone) else null
+    var agendaOpen by remember { mutableStateOf(false) }
+    if (agendaOpen) {
+        AgendaSheet(
+            days = remember(shown, minuteKey) { groupAgenda(shown, java.time.LocalDate.now(zone), config.calendarDays, zone) },
+            onOpenCalendar = { openCalendar(context) },
+            onDismiss = { agendaOpen = false },
+        )
     }
 
     val use24 = config.hourFormat.is24(DateFormat.is24HourFormat(context))
@@ -155,7 +195,7 @@ fun ClockBlock(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onLongClick = if (canMenu) ({ menu = true }) else null,
-                    onClick = { openCalendar(context) },
+                    onClick = { if (wantsEvents && config.calendarAgenda) agendaOpen = true else openCalendar(context) },
                 )
             } else {
                 Modifier
@@ -167,6 +207,29 @@ fun ClockBlock(
                 fontFamily = family,
                 textAlign = textAlign,
                 modifier = infoModifier.padding(top = if (spec.showTime) 2.dp else 0.dp),
+            )
+        }
+        if (next != null) {
+            val label = if (next.allDay) {
+                next.title.ifEmpty { stringResource(R.string.agenda_untitled) }
+            } else {
+                stringResource(
+                    R.string.agenda_next_event,
+                    DateFormat.getTimeFormat(context).format(java.util.Date(next.begin)),
+                    next.title.ifEmpty { stringResource(R.string.agenda_untitled) },
+                )
+            }
+            Text(
+                label,
+                color = contentColor.copy(alpha = 0.8f),
+                fontSize = (spec.infoSp * scale).sp,
+                fontFamily = family,
+                textAlign = textAlign,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.clickable {
+                    runCatching { context.startActivity(CalendarRepository.viewIntent(next)) }
+                },
             )
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -211,5 +274,11 @@ fun rememberClockConfig(): ClockConfig {
     val showDate by prefs.clockShowDate.collectAsState(initial = true)
     val showBattery by prefs.clockShowBattery.collectAsState(initial = true)
     val hourFormat by prefs.clockHourFormat.collectAsState(initial = ClockHourFormat.SYSTEM)
-    return remember(style, showDate, showBattery, hourFormat) { ClockConfig(style, showDate, showBattery, hourFormat) }
+    val agenda by prefs.calendarAgenda.collectAsState(initial = false)
+    val preview by prefs.calendarPreview.collectAsState(initial = false)
+    val hidden by prefs.calendarHidden.collectAsState(initial = emptySet())
+    val days by prefs.calendarDays.collectAsState(initial = AGENDA_DAYS_DEFAULT)
+    return remember(style, showDate, showBattery, hourFormat, agenda, preview, hidden, days) {
+        ClockConfig(style, showDate, showBattery, hourFormat, agenda, preview, hidden, days)
+    }
 }
