@@ -33,5 +33,17 @@ JDK 17 bytecode. Dependencies are deliberately few; adding one needs a reason (A
 - Startup matters: `app/src/main/baseline-prof.txt` exists; avoid heavy work in `Application.onCreate`.
 - Match local style; every new file gets the SPDX header; comments explain the constraint.
 
+## Traps found so far
+- `HomeRoute` is so large that D8 can emit a register move ART rejects (`VerifyError` at launch,
+  clean builds only, depends on the resource set). Keep it from growing: put new logic in
+  separate composables/functions (see `FolderDialogs`, `rememberAppListModels`). After changes, do
+  `./gradlew clean installDebug`, launch, and check `adb logcat -d | grep -c VerifyError` is 0.
+- Anything that changes icon shape/tint must call `clearIconCache()` after writing prefs, or old
+  icons stay on screen.
+- `InputStream.readNBytes` is API 33 (lint error at minSdk 26); use `readBytes()`.
+- Test one class with `./gradlew :app:testDebugUnitTest --tests '*Name'` (`test --tests` fails).
+- `.github/workflows/release-apk.yml` builds a signed test APK on every code push to `main`
+  (artifact only, kept 14 days); `release.yml` is the real tag-triggered release.
+
 ## Before finishing
 `./gradlew test lint assembleDebug` (what CI runs). Report failures verbatim.

@@ -28,6 +28,12 @@ default), reachable from the Settings search box, not a new always-visible contr
 - Respect "remove animations": gate non-essential motion on the system animator scale; keep motion
   short (150-300 ms), purposeful and interruptible. Haptics go through `service/HapticUtil` so the
   user's setting is honoured.
+- A screen root must be a `Surface(color = surface, contentColor = onSurface)` or `Scaffold`, never a
+  `Column` with only `.background(...)`: only those set the content colour, so bare text stays
+  default black and vanishes on a dark theme (the Themes/editor screens had this bug).
+- The launcher can force light/dark (`dark_mode`) independently of the device, so never read
+  `isSystemInDarkTheme()` for the launcher's own UI; use `MaterialTheme.colorScheme` (e.g. surface
+  luminance for status bar icons).
 - Colour: use `MaterialTheme` roles; check contrast over both a light and a dark wallpaper.
 - Performance in the scrubber/list: no per-pointer-move recomposition of many nodes; read fast-changing
   state in `graphicsLayer`/draw lambdas or via `ScrubState` (see docs/ARCHITECTURE.md).
