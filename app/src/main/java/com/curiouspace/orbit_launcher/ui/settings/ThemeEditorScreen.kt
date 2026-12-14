@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.curiouspace.orbit_launcher.R
+import com.curiouspace.orbit_launcher.data.ClockStyle
 import com.curiouspace.orbit_launcher.data.AppFont
 import com.curiouspace.orbit_launcher.data.IconShape
 import com.curiouspace.orbit_launcher.data.ScrubBubbleShape
@@ -174,6 +175,12 @@ fun ThemeEditorScreen(
                     }
                 }
                 else -> {
+                    Text(stringResource(R.string.settings_clock_style), style = MaterialTheme.typography.bodyMedium)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ClockStyle.entries.forEach {
+                            FilledChip(stringResource(it.labelRes()), look.clockStyle == it) { onChange(look.copy(clockStyle = it)) }
+                        }
+                    }
                     SliderRow(
                         label = stringResource(R.string.theme_dim),
                         value = look.dimWallpaperAlpha * 100f,

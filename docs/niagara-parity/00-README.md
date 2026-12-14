@@ -25,7 +25,13 @@ default home app — cancel the default-launcher prompt).
    a migration. Prefer new keys over reshaping old ones.
 5. Unit tests stay framework-free; put logic in plain Kotlin. Run `./gradlew test lint` before
    proposing a change. Sort-order of translations: new English strings only, then `/translations`.
-6. Every file starts with `// SPDX-License-Identifier: GPL-3.0-or-later`.
+6. **Account for the theme.** Anything drawn on the home screen or app list inherits the ambient
+   `LocalTextStyle` (merge into it, never replace it with a bare `TextStyle`: that is where the theme
+   font and text shadow arrive) and draws in the home `contentColor`. A feature with look settings
+   joins `ThemePreset`/`ThemeDef` (new optional JSON key with a default), `Prefs.applyTheme`, `sameLook`,
+   the theme editor tab and `ThemePreviewCard`. Verify with a non-default theme (Serif + shadow), not
+   just Orbit.
+7. Every file starts with `// SPDX-License-Identifier: GPL-3.0-or-later`.
 
 ## Status and order
 Order = value ÷ effort, respecting dependencies. Effort: S ≈ a session, M ≈ 1–2, L ≈ 3+.

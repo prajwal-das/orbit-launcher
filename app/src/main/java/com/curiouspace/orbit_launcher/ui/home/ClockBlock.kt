@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.ui.res.stringResource
 import com.curiouspace.orbit_launcher.R
@@ -129,14 +130,16 @@ fun ClockBlock(
             } else {
                 Modifier
             }
-            val timeStyle = androidx.compose.ui.text.TextStyle(
+            // Merged into the ambient style, not used instead of it: that is where the theme's font and
+            // the text shadow arrive, as they do for every other row on this screen.
+            val timeStyle = LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(
                 fontSize = (spec.timeSp * scale).sp,
                 lineHeight = (spec.timeSp * scale * if (spec.stacked) 0.95f else 1.05f).sp,
                 fontWeight = FontWeight(spec.weight),
                 fontFamily = family,
                 letterSpacing = (spec.letterSpacingSp * scale).sp,
                 textAlign = textAlign,
-            )
+            ))
             if (spec.stacked) {
                 Column(timeModifier, horizontalAlignment = align) {
                     Text(hour, color = contentColor, style = timeStyle)

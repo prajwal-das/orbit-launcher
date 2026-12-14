@@ -15,7 +15,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -115,7 +114,8 @@ fun SearchExtras(term: String, contentColor: Color, labelSizeSp: Int) {
 
 @Composable
 private fun SourceLabel(text: String, contentColor: Color, modifier: Modifier = Modifier) {
-    Text(text, color = contentColor.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium, modifier = modifier)
+    // No style of its own: the ambient one carries the theme's font and the text shadow.
+    Text(text, color = contentColor.copy(alpha = 0.6f), fontSize = 12.sp, modifier = modifier)
 }
 
 @Composable

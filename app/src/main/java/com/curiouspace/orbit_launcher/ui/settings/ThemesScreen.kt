@@ -31,6 +31,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalTextStyle
+import com.curiouspace.orbit_launcher.data.ClockStyle
+import com.curiouspace.orbit_launcher.ui.home.ClockBlock
+import com.curiouspace.orbit_launcher.ui.home.ClockConfig
+import com.curiouspace.orbit_launcher.ui.theme.launcherTextShadow
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -250,8 +256,27 @@ internal fun ThemePreviewCard(t: ThemePreset, modifier: Modifier = Modifier) {
             .background(Brush.verticalGradient(listOf(top, bottom))),
     ) {
         Column(Modifier.fillMaxSize().padding(start = 20.dp, top = 56.dp, end = 36.dp)) {
-            Text("10:25", color = text, fontFamily = family, fontSize = 40.sp, fontWeight = FontWeight.Medium)
-            Text("Mon, Dec 14", color = text.copy(alpha = 0.8f), fontFamily = family, fontSize = 12.sp)
+            if (t.clockStyle == ClockStyle.WIDGET) {
+                // No clock of its own: this stands for the widget a theme like that leaves to you.
+                Text("10:25", color = text, fontFamily = family, fontSize = 40.sp, fontWeight = FontWeight.Medium)
+                Text("Mon, Dec 14", color = text.copy(alpha = 0.8f), fontFamily = family, fontSize = 12.sp)
+            } else {
+                // The theme's own clock block, in its font and with its shadow, as it would be
+                // drawn on the home screen.
+                CompositionLocalProvider(
+                    LocalTextStyle provides LocalTextStyle.current.copy(
+                        fontFamily = family,
+                        shadow = launcherTextShadow(t.textShadow, text),
+                    ),
+                ) {
+                    ClockBlock(
+                        config = ClockConfig(t.clockStyle, showDate = true, showBattery = false),
+                        contentColor = text,
+                        interactive = false,
+                        scale = 0.55f,
+                    )
+                }
+            }
             Spacer(Modifier.height(20.dp))
             SAMPLE_APPS.forEachIndexed { i, name ->
                 Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
